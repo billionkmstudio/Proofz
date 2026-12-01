@@ -161,7 +161,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.3.3</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.3.4</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -260,7 +260,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.3.3';
+const VERSION='v0.3.4';
 
 const T={
 en:{
@@ -487,7 +487,7 @@ function score(){
   else if(cam)chk('cam','ok',t('ev_camNoDate'),-5);
   else chk('cam','warn',t('ev_noCam'),15);
   const ship=$('#ship').value;
-  if(!ship)chk('time','na',t('f_timeNoShip'));else if(!dto)chk('time','na',t('f_timeNoDate'));
+  if(!dto)chk('time','na',t('f_timeNoDate'));else if(!ship)chk('time','na',t('f_timeNoShip'));
   else if(dto<new Date(ship+'T00:00'))chk('time','bad',t('ev_before'),30);else chk('time','ok',t('ev_after'),-5);
   if(m.edit)chk('edit','warn',t('ev_edit',m.edit),10);else chk('edit','ok',t('f_editNone'));
   if(!S.bm){chk('clone','na',t('f_noImg'));chk('ela','na',t('f_noImg'));chk('bg','na',t('f_noImg'))}
@@ -526,7 +526,7 @@ function score(){
   if(has('time'))A.push('a_time');
   if(has('cam'))A.push('a_original');
   if(sc>=60)A.push('a_return');
-  if(!ship)A.push('a_ship');
+  if(!ship&&dto)A.push('a_ship');
   if(vision&&S.claude==null)A.push('a_claude');
   if(S.bm&&S.model==null)A.push('a_model');
   if(!conc.length)A.push('a_none');
@@ -589,7 +589,7 @@ function reportHTML(){
   const img=S.bm?c.toDataURL('image/jpeg',.85):'';
   const col={bad:'#c8102e',warn:'#a35f00',ok:'#2f7d4f',na:'#6b7780'};
   const chip=st=>`<span style="background:${col[st]};color:#fff;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap">${esc(t('st_'+st))}</span>`;
-  const found=x=>x.st==='na'?(x.id==='time'?t('rpNoShip'):x.id==='clone'||x.id==='ela'||x.id==='bg'?x.found:t('rpNA')):x.found;
+  const found=x=>x.st==='na'?(x.id==='time'?(x.found===t('f_timeNoDate')?x.found:t('rpNoShip')):x.id==='clone'||x.id==='ela'||x.id==='bg'?x.found:t('rpNA')):x.found;
   const checks=(S.C||[]).map(x=>`<tr><td><b>${esc(t('c_'+x.id))}</b></td><td>${chip(x.st)}</td><td>${esc(found(x))}</td></tr>`).join('');
   const meta=(S.rows||[]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
   const tmp=document.createElement('div');const RA={a_ship:'rpA_ship',a_claude:'rpA_claude',a_model:'rpA_model'};
