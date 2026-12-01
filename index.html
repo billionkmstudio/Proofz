@@ -62,6 +62,13 @@ th{font-weight:600;color:var(--mute)}td{overflow-wrap:anywhere}
 .steps li{border-top:1px solid var(--rule);padding:12px 0}
 .steps strong{display:block}
 .note{font-size:13px;color:var(--mute)}
+.more{display:inline-flex;align-items:center;min-height:44px;font-weight:600;font-size:15px}
+.report{border-top:1px solid var(--rule)}
+.sum{font-size:18px;max-width:72ch;margin:0 0 18px}
+.checks td:nth-child(4){color:var(--mute);font-size:14px}.checks td:first-child{white-space:nowrap}
+.chip{display:inline-block;padding:3px 9px;font-size:13px;font-weight:600;white-space:nowrap;color:var(--bg)}.chip.na{background:var(--panel);color:var(--mute)}
+h3{font:600 20px/1.2 "Source Serif 4","Noto Sans TC",serif;margin:28px 0 8px}
+.acts{margin:0;padding-left:22px;max-width:72ch}.acts li{padding:6px 0}
 a{color:var(--slate)}
 footer{border-top:3px solid var(--ink);padding:20px max(5vw,16px);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:center;text-align:center;gap:6px 18px}
 footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}footer a:hover{color:var(--ink)}
@@ -97,9 +104,17 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <p class="vt" id="vt">Analysing…</p>
     <label class="f"><span data-i="shipLbl">Dispatch date (optional, to check when the photo was taken)</span><input type="date" id="ship"></label>
     <ul class="ev" id="ev"></ul>
-    <div class="btns"><button id="copy" class="ghost" data-i="copy">Copy report</button></div>
+    <div class="btns"><button id="copy" class="ghost" data-i="copy">Copy report</button><a href="#report" class="more" data-i="more">See the full analysis ↓</a></div>
     <p class="note" data-i="note">The score is guidance only. Never accuse a customer of fraud on the score alone.</p>
   </aside>
+</div></section>
+
+<section class="band report" id="report"><div class="wrap">
+  <h2 data-i="repH">Analysis report</h2>
+  <p class="sum" id="sum"></p>
+  <table class="stack checks"><thead><tr><th data-i="thCheck">Check</th><th data-i="thResult">Result</th><th data-i="thFound">What we found</th><th data-i="thWhy">Why it matters</th></tr></thead><tbody id="checks"></tbody></table>
+  <h3 data-i="actH">What to do next</h3>
+  <ol class="acts" id="acts"></ol>
 </div></section>
 
 <section class="band maps"><div class="wrap">
@@ -134,7 +149,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.2.1</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.2.2</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -233,11 +248,39 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.2.1';
+const VERSION='v0.2.2';
 
 const T={
 en:{
   title:'Proofz – refund photo checker',
+  repH:'Analysis report',thCheck:'Check',thResult:'Result',thFound:'What we found',thWhy:'Why it matters',actH:'What to do next',more:'See the full analysis ↓',
+  st_bad:'Red flag',st_warn:'Caution',st_ok:'OK',st_na:'Not run',
+  c_ai:'AI labels in the file',c_stock:'Stock photo source',c_cam:'Camera data',c_time:'Capture time vs dispatch',c_edit:'Editing software',c_clone:'Copy-pasted areas',c_ela:'Compression consistency (ELA)',c_bg:'Background',c_dims:'Image size',c_claude:'Claude visual check',
+  w_ai:'ChatGPT, Gemini, Meta AI, Firefly and others often write a label into the file. Labels can be stripped, so “none” is not proof.',
+  w_stock:'Some customers submit a picture downloaded from a stock site instead of their own photo.',
+  w_cam:'Photos straight from a phone record the make, model and time. Screenshots, messaging apps and AI images do not.',
+  w_time:'A photo taken before you dispatched the item cannot show damage from delivery.',
+  w_edit:'Apps such as Photoshop, Picsart or Meitu can add or hide damage.',
+  w_clone:'Copying a crack or chip to another spot is a common way to fake damage.',
+  w_ela:'Pasted or edited areas often compress differently. A weak signal on its own: detailed textures can also stand out.',
+  w_bg:'Customers usually photograph damage at home. A seamless white backdrop is typical of product or stock photos.',
+  w_dims:'AI generators output a few fixed sizes, such as 1024 × 1024.',
+  w_claude:'Looks at the picture itself: whether the pieces fit, the lighting, watermarks and signs of AI.',
+  f_aiNone:'No AI labels found',f_stockNone:'File name and data do not match known stock sites',f_timeNoShip:'Enter the dispatch date above to run this check',f_timeNoDate:'The file has no capture time',
+  f_editNone:'No editing software recorded',f_noImg:'This browser cannot open the image',f_elaOk:'Compression error looks even across the photo',
+  f_bgWhite:p=>`About ${p}% of the edges are plain white studio background`,f_bgOk:'No studio-style white background',f_dimsOk:(w,h)=>`${w} × ${h} is not a typical AI size`,
+  f_claudeRun:'Not run yet — use the Claude check further down',f_claudeNA:'Not available on this site yet',
+  sumCounts:(run,c,p,na)=>`${run} checks run: ${c} concern${c===1?'':'s'}, ${p} passed${na?`, ${na} could not run`:''}.`,
+  sumMain:x=>`Biggest concern: ${x}.`,sumNone:'No concerns found, but that is not proof the photo is genuine.',
+  a_reverse:'Run a reverse image search on <a href="https://lens.google.com">Google Lens</a> or <a href="https://tineye.com">TinEye</a>. If the picture is already online, it is not the customer’s own photo.',
+  a_video:'Do not refund on this photo alone. Ask for a short video showing the item, the damage and the parcel label.',
+  a_angles:'Ask for new photos from three angles with a handwritten note showing today’s date and the order number.',
+  a_time:'Ask the customer why the photo was taken before you dispatched the item.',
+  a_original:'Ask for the original photo by email — not a screenshot or a WhatsApp copy — so the camera data can be checked.',
+  a_return:'For anything of value, ask for the item back before refunding. You can prepay the postage.',
+  a_ship:'Enter the dispatch date above to check when the photo was taken.',
+  a_claude:'Run the Claude visual check below for a look at the picture itself.',
+  a_none:'No obvious red flags. For higher-value items, still ask for a second angle before refunding.',
   h1:'Is this “damaged item” photo genuine?',
   lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. Everything runs in your browser — the photo is never uploaded.',
   drop:'Drag a photo here, or',pick:'Choose photo',scoreLbl:'/ 100 suspicion',analysing:'Analysing…',
@@ -291,6 +334,34 @@ en:{
 },
 zh:{
   title:'Proofz 退款相片驗證',
+  repH:'分析報告',thCheck:'檢查項目',thResult:'結果',thFound:'發現',thWhy:'為甚麼重要',actH:'建議下一步',more:'查看完整分析 ↓',
+  st_bad:'紅旗',st_warn:'留意',st_ok:'正常',st_na:'未能檢查',
+  c_ai:'檔案內的 AI 標記',c_stock:'圖庫來源',c_cam:'相機資料',c_time:'拍攝時間與寄出日期',c_edit:'修圖軟件',c_clone:'複製貼上區域',c_ela:'壓縮一致性（ELA）',c_bg:'背景',c_dims:'圖片尺寸',c_claude:'Claude 視覺檢查',
+  w_ai:'ChatGPT、Gemini、Meta AI、Firefly 等工具常在檔案寫入標記。標記可被刪除，所以「沒有」不等於真相。',
+  w_stock:'有客人會用圖庫下載的圖片冒充自己拍的相。',
+  w_cam:'手機直出的相片會記錄型號和時間；截圖、通訊軟件轉傳和 AI 圖都沒有。',
+  w_time:'在寄出之前拍的相，不可能拍到運送途中的損壞。',
+  w_edit:'Photoshop、Picsart、美圖等軟件可以加上或遮蓋破損。',
+  w_clone:'把裂痕或缺口複製到其他位置，是常見的造假手法。',
+  w_ela:'貼上或修改過的區域壓縮方式往往不同。單獨看參考價值較低，細節多的紋理也會偏亮。',
+  w_bg:'客人通常在家中拍攝破損；純白無縫背景多見於產品相或圖庫相。',
+  w_dims:'AI 生成器多數輸出固定尺寸，例如 1024 × 1024。',
+  w_claude:'直接看圖片內容：碎片是否吻合、光影、水印和 AI 痕跡。',
+  f_aiNone:'沒有發現 AI 標記',f_stockNone:'檔名和檔案資料不符合已知圖庫格式',f_timeNoShip:'在上方填寫寄出日期即可檢查',f_timeNoDate:'檔案沒有拍攝時間',
+  f_editNone:'沒有修圖軟件記錄',f_noImg:'瀏覽器無法開啟此圖片',f_elaOk:'全圖壓縮誤差分佈平均',
+  f_bgWhite:p=>`邊緣約 ${p}% 是純白影樓背景`,f_bgOk:'不是純白影樓背景',f_dimsOk:(w,h)=>`${w} × ${h} 不是 AI 常用尺寸`,
+  f_claudeRun:'未執行，可使用下方的 Claude 檢查',f_claudeNA:'此網站暫未提供',
+  sumCounts:(run,c,p,na)=>`已完成 ${run} 項檢查：${c} 項有疑點，${p} 項正常${na?`，${na} 項未能檢查`:''}。`,
+  sumMain:x=>`最大疑點：${x}。`,sumNone:'沒有發現疑點，但這不等於相片一定真實。',
+  a_reverse:'用 <a href="https://lens.google.com">Google Lens</a> 或 <a href="https://tineye.com">TinEye</a> 以圖搜圖。如果網上早已有這張圖，就不是客人自己拍的。',
+  a_video:'不要單憑這張相退款。請客人拍一段短片，拍到貨品、破損位和包裹標籤。',
+  a_angles:'請客人從三個角度重新拍攝，並放一張寫上今天日期和訂單編號的字條。',
+  a_time:'詢問客人為何相片拍攝時間早於寄出日期。',
+  a_original:'請客人用電郵傳送原相（不要截圖或 WhatsApp 轉傳），以便核對相機資料。',
+  a_return:'有價值的貨品，先收回實物再退款，運費可由你預付。',
+  a_ship:'在上方填寫寄出日期，核對相片拍攝時間。',
+  a_claude:'使用下方的 Claude 視覺檢查，分析圖片內容。',
+  a_none:'未見明顯疑點。高價貨品退款前，仍建議多要一張不同角度的相。',
   h1:'客人交來的「破損相」，信得過嗎？',
   lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。分析全部在你的瀏覽器內進行，相片不會上傳。',
   drop:'拖相片到這裏，或',pick:'選擇相片',scoreLbl:'/ 100 可疑程度',analysing:'分析中…',
@@ -363,40 +434,68 @@ function draw(){
   if(S.cl&&S.cl.found){const lw=Math.max(3,S.w/240);S.cl.boxes.forEach((r,i)=>{const sc=S.w/S.W;x.lineWidth=lw;x.strokeStyle=i?'#e3120b':'#2e6f8e';x.strokeRect(r[0]*sc,r[1]*sc,(r[2]-r[0])*sc,(r[3]-r[1])*sc);x.fillStyle=x.strokeStyle;const fs=Math.max(16,S.w/40);x.font=`bold ${fs}px sans-serif`;x.fillText(i?'B':'A',r[0]*sc+6,r[1]*sc+fs+4)})}
 }
 
+let claudeAvail=null;
+function bgWhite(bm){
+  const w=200,h=Math.max(1,Math.round(200*bm.height/bm.width)),c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,w,h);
+  const d=x.getImageData(0,0,w,h).data,bw=Math.max(2,Math.round(Math.min(w,h)*.08));let n=0,k=0;
+  for(let y=0;y<h;y++)for(let X=0;X<w;X++){if(y>=bw&&y<h-bw&&X>=bw&&X<w-bw)continue;const i=(y*w+X)*4,lo=Math.min(d[i],d[i+1],d[i+2]),hi=Math.max(d[i],d[i+1],d[i+2]);n++;if(lo>232&&hi-lo<14)k++}
+  return n?k/n:0;
+}
 function score(){
   if(!S)return;
-  const m=S.meta,e=[];let sc=10;
-  const add=(w,lvl,txt)=>{sc+=w;e.push({w,lvl,t:txt})};
-  if(m.iptc)add(55,'bad',t('ev_iptc',t(m.iptc==='comp'?'iptc_comp':'iptc_gen')));
-  if(m.ai.length)add(m.iptc?10:45,'bad',t('ev_ai',m.ai.join(t('sep'))));
-  if(m.c2pa)add(0,'info',t('ev_c2pa'));
+  const m=S.meta,C=[];let sc=10;
+  const chk=(id,st,found,w=0)=>{sc+=w;C.push({id,st,found,w})};
+  if(m.iptc||m.ai.length){const f=[];if(m.iptc)f.push(t('ev_iptc',t(m.iptc==='comp'?'iptc_comp':'iptc_gen')));if(m.ai.length)f.push(t('ev_ai',m.ai.join(t('sep'))));chk('ai','bad',f.join(' · '),(m.iptc?55:0)+(m.ai.length?(m.iptc?10:45):0))}
+  else chk('ai','ok',t('f_aiNone'));
+  if(m.c2pa)C[0].found+=' · '+t('ev_c2pa');
   const stock=(STOCK.find(([re])=>re.test(S.file.name))||[])[1]||m.stockData;
-  if(stock)add(40,'bad',t('ev_stock',stock));
+  if(stock)chk('stock','bad',t('ev_stock',stock),40);else chk('stock','ok',t('f_stockNone'));
   const ex=m.exif||{},cam=ex.Make||ex.Model,dto=exDate(ex.DateTimeOriginal||ex.DateTime);
-  if(cam&&dto)add(-15,'ok',t('ev_cam',[ex.Make,ex.Model].filter(Boolean).join(' ')));
-  else if(cam)add(-5,'ok',t('ev_camNoDate'));
-  else add(15,'warn',t('ev_noCam'));
-  if(m.edit)add(10,'warn',t('ev_edit',m.edit));
-  if(GEN_DIMS.includes(S.W+'x'+S.H))add(8,'warn',t('ev_dims',S.W,S.H));
+  if(cam&&dto)chk('cam','ok',t('ev_cam',[ex.Make,ex.Model].filter(Boolean).join(' ')),-15);
+  else if(cam)chk('cam','ok',t('ev_camNoDate'),-5);
+  else chk('cam','warn',t('ev_noCam'),15);
   const ship=$('#ship').value;
-  if(ship&&dto){const sd=new Date(ship+'T00:00');if(dto<sd)add(30,'bad',t('ev_before'));else add(-5,'ok',t('ev_after'))}
-  if(S.cl&&S.cl.found)add(25,'bad',t('ev_clone'));
-  else if(S.bm)add(0,'ok',t('ev_noClone'));
-  if(S.el&&S.el.hot)add(8,'warn',t('ev_ela'));
+  if(!ship)chk('time','na',t('f_timeNoShip'));else if(!dto)chk('time','na',t('f_timeNoDate'));
+  else if(dto<new Date(ship+'T00:00'))chk('time','bad',t('ev_before'),30);else chk('time','ok',t('ev_after'),-5);
+  if(m.edit)chk('edit','warn',t('ev_edit',m.edit),10);else chk('edit','ok',t('f_editNone'));
+  if(!S.bm){chk('clone','na',t('f_noImg'));chk('ela','na',t('f_noImg'));chk('bg','na',t('f_noImg'))}
+  else{
+    if(S.cl.found)chk('clone','bad',t('ev_clone'),25);else chk('clone','ok',t('ev_noClone'));
+    if(S.el.hot)chk('ela','warn',t('ev_ela'),8);else chk('ela','ok',t('f_elaOk'));
+    if(S.bg>.7)chk('bg','warn',t('f_bgWhite',Math.round(S.bg*100)),10);else chk('bg','ok',t('f_bgOk'));
+  }
+  if(GEN_DIMS.includes(S.W+'x'+S.H))chk('dims','warn',t('ev_dims',S.W,S.H),8);else chk('dims','ok',t('f_dimsOk',S.W,S.H));
   if(S.claude!=null){
     // with no camera metadata to lean on, the visual check carries more weight
-    const wt=(cam&&dto)?.4:.8;
-    add(Math.round((S.claude-50)*wt),S.claude>=60?'bad':S.claude>=35?'warn':'ok',t('ev_claude',S.claude));
-    if(S.wm)add(40,'bad',t('ev_wm',S.wm));
-    else if(S.src==='render')add(15,'bad',t('ev_render'));
-    else if(S.src==='screenshot')add(5,'warn',t('ev_shot'));
-  }
+    let w=Math.round((S.claude-50)*((cam&&dto)?.4:.8));const f=[t('ev_claude',S.claude)];
+    if(S.wm){w+=40;f.push(t('ev_wm',S.wm))}else if(S.src==='render'){w+=15;f.push(t('ev_render'))}else if(S.src==='screenshot'){w+=5;f.push(t('ev_shot'))}
+    chk('claude',S.claude>=60||S.wm?'bad':S.claude>=35?'warn':'ok',f.join(' · '),w);
+  }else chk('claude','na',t(claudeAvail?'f_claudeRun':'f_claudeNA'));
   sc=Math.max(5,Math.min(100,sc));
   const lvl=sc>=60?[t('lv_high'),'var(--red)']:sc>=30?[t('lv_mid'),'var(--amb)']:[t('lv_low'),'var(--ok)'];
   if(m.composite)lvl[0]=t('lv_comp');else if(m.iptc)lvl[0]=t('lv_gen');
   $('#num').textContent=sc;$('#bar').style.width=sc+'%';$('#bar').style.background=lvl[1];$('#vt').textContent=lvl[0];
-  $('#ev').innerHTML=e.map(i=>`<li><span class="dot ${i.lvl}"></span><span>${esc(i.t)}</span><b>${i.w>0?'+'+i.w:i.w||''}</b></li>`).join('');
-  S.sc=sc;S.lv=lvl[0];S.ev=e;
+  const e=C.filter(c=>c.st!=='na'&&c.w!==0);
+  $('#ev').innerHTML=e.map(c=>`<li><span class="dot ${c.st}"></span><span>${esc(c.found)}</span><b>${c.w>0?'+'+c.w:c.w}</b></li>`).join('');
+  // full report
+  const n={bad:0,warn:0,ok:0,na:0};C.forEach(c=>n[c.st]++);
+  const conc=C.filter(c=>c.st==='bad'||c.st==='warn').sort((a,b)=>b.w-a.w);
+  const sum=t('sumCounts',C.length-n.na,n.bad+n.warn,n.ok,n.na)+(lang==='zh'?'':' ')+(conc.length?t('sumMain',t('c_'+conc[0].id)):t('sumNone'));
+  $('#sum').textContent=sum;
+  $('#checks').innerHTML=C.map(c=>`<tr><td><strong>${esc(t('c_'+c.id))}</strong></td><td><span class="chip ${c.st}">${esc(t('st_'+c.st))}</span></td><td>${esc(c.found)}</td><td>${esc(t('w_'+c.id))}</td></tr>`).join('');
+  const has=id=>C.some(c=>c.id===id&&(c.st==='bad'||c.st==='warn'));const A=[];
+  if(has('stock')||has('bg')||S.wm)A.push('a_reverse');
+  if(has('ai'))A.push('a_video');
+  if(has('clone')||has('ela')||has('edit'))A.push('a_angles');
+  if(has('time'))A.push('a_time');
+  if(has('cam'))A.push('a_original');
+  if(sc>=60)A.push('a_return');
+  if(!ship)A.push('a_ship');
+  if(claudeAvail&&S.claude==null)A.push('a_claude');
+  if(!conc.length)A.push('a_none');
+  $('#acts').innerHTML=A.map(k=>`<li>${t(k)}</li>`).join(''); // our own static strings only
+  const tmp=document.createElement('div');
+  S.sc=sc;S.lv=lvl[0];S.sum=sum;S.ev=conc.map(c=>({t:c.found}));S.acts=A.map(k=>{tmp.innerHTML=t(k);return tmp.textContent});
 }
 
 function metaTable(){
@@ -418,7 +517,7 @@ async function analyse(file,demo){
   const k=Math.min(1,1200/Math.max(S.W,S.H));S.w=Math.round(S.W*k);S.h=Math.round(S.H*k);
   $('#cap').textContent=demo?t('demoCap'):file.name;
   if(S.bm){
-    S.cl=clones(S.bm,S.W,S.H);
+    S.cl=clones(S.bm,S.W,S.H);S.bg=bgWhite(S.bm);
     S.el=await ela(S.bm,S.w,S.h);
     const put=(id,c)=>{const el=$(id);el.width=c.width;el.height=c.height;el.getContext('2d').drawImage(c,0,0)};
     put('#elaC',S.el.c);put('#noiseC',noise(S.bm,S.w,S.h));
@@ -446,13 +545,14 @@ vw.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');co
 $('#ship').addEventListener('change',score);
 $('#copy').addEventListener('click',async()=>{
   if(!S)return;
-  const txt=[t('rpTitle'),t('rpFile')+S.file.name,`${t('rpScore')}${S.sc}/100 — ${S.lv}`,...S.ev.map(i=>`- ${i.t}`),t('rpNote'),`Proofz ${VERSION} · Billion Studio · billionstudio.co.uk`].join('\n');
+  const txt=[t('rpTitle'),t('rpFile')+S.file.name,`${t('rpScore')}${S.sc}/100 — ${S.lv}`,'',S.sum,...S.ev.map(i=>`- ${i.t}`),'',t('actH')+':',...S.acts.map((a,i)=>`${i+1}. ${a}`),'',t('rpNote'),`Proofz ${VERSION} · Billion Studio · billionstudio.co.uk`].join('\n');
   try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('copyFail'))}
 });
 
 const aiBtn=$('#aiBtn'),aiOut=$('#aiOut');
 (async()=>{
   const sample=window.claude?await window.claude.use('sample'):null;
+  claudeAvail=!!sample;score();
   if(!sample){$('#aiSec').hidden=true;return}
   aiBtn.addEventListener('click',async()=>{
     if(!S||!S.bm)return;
@@ -466,7 +566,7 @@ const aiBtn=$('#aiBtn'),aiOut=$('#aiOut');
       const n=Math.max(0,Math.min(100,Math.round(+j.ai_score||0)));S.claude=n;S.src=String(j.source||'').toLowerCase();S.wm=String(j.watermark||'').trim().slice(0,40);score();
       aiOut.innerHTML=`<p><strong>${esc(t('aiScore'))}: ${n}/100</strong></p><p>${esc(j.verdict||'')}</p>${Array.isArray(j.signs)&&j.signs.length?'<ul>'+j.signs.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':''}<p><strong>${esc(t('aiDamage'))}:</strong> ${esc(j.damage||'—')}</p><p><strong>${esc(t('aiAsk'))}:</strong> ${esc(j.ask||'—')}</p>${S.wm?`<p><strong>${esc(t('aiWm'))}:</strong> ${esc(S.wm)}</p>`:''}`;
     }catch(err){
-      if(err&&err.code==='not_granted'){$('#aiSec').hidden=true}
+      if(err&&err.code==='not_granted'){$('#aiSec').hidden=true;claudeAvail=false;score()}
       else aiOut.innerHTML=`<p>${esc(err&&err.code==='rate_limited'?t('rate'):t('aiFail'))}</p>`;
     }finally{aiBtn.disabled=false}
   });
