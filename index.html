@@ -56,8 +56,9 @@ th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--rule);vertic
 th{font-weight:600;color:var(--mute)}td{overflow-wrap:anywhere}
 .panel{background:var(--panel)}
 .ai{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:24px;align-items:start}
-#aiOut{background:var(--bg);padding:16px;min-height:120px;font-size:15px}
-#aiOut ul{margin:6px 0;padding-left:20px}
+.out{background:var(--panel);padding:16px;min-height:120px;font-size:15px}.panel .out{background:var(--bg)}
+.prog{height:8px;background:var(--panel);margin-top:10px}.prog i{display:block;height:100%;width:0;background:var(--slate);transition:width .3s}
+.out ul{margin:6px 0;padding-left:20px}
 .steps{counter-reset:s;list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:0 28px}
 .steps li{border-top:1px solid var(--rule);padding:12px 0}
 .steps strong{display:block}
@@ -131,14 +132,25 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
   <table class="stack"><thead><tr><th data-i="thItem">Item</th><th data-i="thVal">Value</th><th data-i="thMean">What it means</th></tr></thead><tbody id="meta"></tbody></table>
 </div></section>
 
-<section class="band panel" id="aiSec"><div class="wrap ai">
+<section class="band" id="modelSec"><div class="wrap ai">
   <div>
-    <h2 data-i="aiH">Claude visual check</h2>
-    <p data-i="aiP">Ask Claude to inspect the photo: would the pieces fit back together, are the shadows and lighting consistent, and are there typical signs of an AI image?</p>
-    <button id="aiBtn" data-i="aiBtn">Run check</button>
-    <p class="note" data-i="aiNote">This sends a copy resized to 1024 px to Claude for analysis.</p>
+    <h2 data-i="mH">Free AI model check</h2>
+    <p data-i="mP">An open-source detector, trained to tell AI images from real photos, runs on your own device. Nothing is uploaded.</p>
+    <button id="mBtn" data-i="mBtn">Run model check</button>
+    <p class="note" data-i="mNote">The first run downloads the model (about 200 MB); after that it is cached. Works best on a computer.</p>
+    <div class="prog" id="mProg" hidden><i></i></div>
   </div>
-  <div id="aiOut"><p class="note" data-i="aiNone">Not checked yet.</p></div>
+  <div id="mOut" class="out"><p class="note" data-i="aiNone">Not checked yet.</p></div>
+</div></section>
+
+<section class="band panel" id="aiSec" hidden><div class="wrap ai">
+  <div>
+    <h2 data-i="aiH">AI visual check</h2>
+    <p data-i="aiP">An AI model looks at the picture itself: would the pieces fit back together, are the shadows and lighting consistent, is there a watermark, and are there typical signs of an AI image?</p>
+    <button id="aiBtn" data-i="aiBtn">Run check</button>
+    <p class="note" id="aiNote"></p>
+  </div>
+  <div id="aiOut" class="out"><p class="note" data-i="aiNone">Not checked yet.</p></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -149,7 +161,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.2.2</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.3.0</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -248,14 +260,14 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.2.2';
+const VERSION='v0.3.0';
 
 const T={
 en:{
   title:'Proofz – refund photo checker',
   repH:'Analysis report',thCheck:'Check',thResult:'Result',thFound:'What we found',thWhy:'Why it matters',actH:'What to do next',more:'See the full analysis ↓',
   st_bad:'Red flag',st_warn:'Caution',st_ok:'OK',st_na:'Not run',
-  c_ai:'AI labels in the file',c_stock:'Stock photo source',c_cam:'Camera data',c_time:'Capture time vs dispatch',c_edit:'Editing software',c_clone:'Copy-pasted areas',c_ela:'Compression consistency (ELA)',c_bg:'Background',c_dims:'Image size',c_claude:'Claude visual check',
+  c_ai:'AI labels in the file',c_stock:'Stock photo source',c_cam:'Camera data',c_time:'Capture time vs dispatch',c_edit:'Editing software',c_clone:'Copy-pasted areas',c_ela:'Compression consistency (ELA)',c_bg:'Background',c_dims:'Image size',c_claude:'AI visual check',
   w_ai:'ChatGPT, Gemini, Meta AI, Firefly and others often write a label into the file. Labels can be stripped, so “none” is not proof.',
   w_stock:'Some customers submit a picture downloaded from a stock site instead of their own photo.',
   w_cam:'Photos straight from a phone record the make, model and time. Screenshots, messaging apps and AI images do not.',
@@ -269,7 +281,7 @@ en:{
   f_aiNone:'No AI labels found',f_stockNone:'File name and data do not match known stock sites',f_timeNoShip:'Enter the dispatch date above to run this check',f_timeNoDate:'The file has no capture time',
   f_editNone:'No editing software recorded',f_noImg:'This browser cannot open the image',f_elaOk:'Compression error looks even across the photo',
   f_bgWhite:p=>`About ${p}% of the edges are plain white studio background`,f_bgOk:'No studio-style white background',f_dimsOk:(w,h)=>`${w} × ${h} is not a typical AI size`,
-  f_claudeRun:'Not run yet — use the Claude check further down',f_claudeNA:'Not available on this site yet',
+  f_claudeRun:'Not run yet — use the AI visual check further down',f_claudeNA:'Not available on this site yet',
   sumCounts:(run,c,p,na)=>`${run} checks run: ${c} concern${c===1?'':'s'}, ${p} passed${na?`, ${na} could not run`:''}.`,
   sumMain:x=>`Biggest concern: ${x}.`,sumNone:'No concerns found, but that is not proof the photo is genuine.',
   a_reverse:'Run a reverse image search on <a href="https://lens.google.com">Google Lens</a> or <a href="https://tineye.com">TinEye</a>. If the picture is already online, it is not the customer’s own photo.',
@@ -279,10 +291,10 @@ en:{
   a_original:'Ask for the original photo by email — not a screenshot or a WhatsApp copy — so the camera data can be checked.',
   a_return:'For anything of value, ask for the item back before refunding. You can prepay the postage.',
   a_ship:'Enter the dispatch date above to check when the photo was taken.',
-  a_claude:'Run the Claude visual check below for a look at the picture itself.',
+  a_claude:'Run the AI visual check below for a look at the picture itself.',
   a_none:'No obvious red flags. For higher-value items, still ask for a second angle before refunding.',
   h1:'Is this “damaged item” photo genuine?',
-  lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. Everything runs in your browser — the photo is never uploaded.',
+  lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. The checks run in your browser; the photo only leaves your device if you choose the AI visual check.',
   drop:'Drag a photo here, or',pick:'Choose photo',scoreLbl:'/ 100 suspicion',analysing:'Analysing…',
   shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',
   note:'The score is guidance only. Never accuse a customer of fraud on the score alone.',
@@ -291,8 +303,15 @@ en:{
   elaCap:'<strong>Error Level Analysis (ELA)</strong>: the photo is re-compressed and compared. Edited areas have been compressed a different number of times and show up brighter.',
   noiseCap:'<strong>Noise map</strong>: phone cameras leave fine, even noise across the whole frame. AI images and pasted areas are often unusually smooth or have a different grain.',
   metaH:'File details (metadata)',thItem:'Item',thVal:'Value',thMean:'What it means',
-  aiH:'Claude visual check',
-  aiP:'Ask Claude to inspect the photo: would the pieces fit back together, are the shadows and lighting consistent, and are there typical signs of an AI image?',
+  aiH:'AI visual check',
+  aiP:'An AI model looks at the picture itself: would the pieces fit back together, are the shadows and lighting consistent, is there a watermark, and are there typical signs of an AI image?',
+  aiNoteClaude:'This sends a copy resized to 1024 px to Claude for analysis.',aiNoteGemini:'This sends a copy resized to 1024 px to Google Gemini for analysis. Proofz does not store it.',
+  mH:'Free AI model check',mP:'An open-source detector, trained to tell AI images from real photos, runs on your own device. Nothing is uploaded.',mBtn:'Run model check',
+  mNote:'The first run downloads the model (about 200 MB); after that it is cached. Works best on a computer.',mLoading:p=>`Downloading the model… ${p}%`,mPrep:'Starting the model…',mRun:'Analysing the image…',
+  mScore:'AI-generated likelihood',mHi:'The model is fairly confident this image is AI-generated.',mMid:'Mixed signal: the model leans towards AI.',mLo:'The model leans towards a real photo.',
+  mCaveat:'It can miss real photos with only the damage edited in, and images from very new generators.',mFail:'The model could not load or run on this device. Try a computer with a recent Chrome or Edge.',
+  c_model:'Open-source AI model',w_model:'A detector trained on large sets of real and AI images. Useful when the file has no labels, but newer generators can fool it.',
+  f_modelRun:'Not run yet — use the free model check below',ev_model:p=>`Open-source model: ${p}% likely AI-generated`,a_model:'Run the free AI model check below for a second opinion.',
   aiBtn:'Run check',aiNote:'This sends a copy resized to 1024 px to Claude for analysis.',aiNone:'Not checked yet.',
   stepsH:'Next steps: what works better than technology',
   s1:'<strong>Ask for more angles or a short video</strong>Three angles, or a 10-second video turning the pieces. AI struggles to produce consistent multi-angle evidence on demand.',
@@ -313,9 +332,9 @@ en:{
   ev_before:'Photo was taken before the dispatch date',ev_after:'Photo was taken after the dispatch date',
   ev_clone:'Possible copy-pasted area found (boxes A → B in the photo)',ev_noClone:'No copy-pasted areas found',
   ev_ela:'ELA map shows an unusual local hotspot — see the editing trace maps below',
-  ev_claude:n=>`Claude visual check: ${n}/100`,
+  ev_claude:n=>`AI visual check: ${n}/100`,
   ev_wm:w=>`Stock or website watermark “${w}” in the photo — very likely downloaded from the internet`,
-  ev_render:'Claude judges this to be a 3D render, not a real photo',ev_shot:'Claude judges this to be a screenshot; the original file data is lost',
+  ev_render:'The AI visual check judges this to be a 3D render, not a real photo',ev_shot:'The AI visual check judges this to be a screenshot; the original file data is lost',
   lv_high:'Highly suspicious',lv_mid:'Some red flags — ask for more evidence',lv_low:'No obvious red flags (not proof it is genuine)',
   lv_comp:'Highly suspicious: the original photo was edited with AI — the damage may have been added',
   lv_gen:'Highly suspicious: the file says the whole image is AI-generated',
@@ -328,7 +347,7 @@ en:{
   demoCap:'Demo image: a broken cup drawn by code, with one shard deliberately copied to the bottom right (boxes A → B). Try one of your own photos.',
   rpTitle:'Proofz photo check report',rpFile:'File: ',rpScore:'Suspicion: ',rpNote:'Note: the score is guidance only.',
   copied:'Report copied',copyFail:'Could not copy — please select the text manually',
-  checking:'Claude is checking the photo…',aiScore:'AI / editing likelihood',aiDamage:'Damage plausible',aiAsk:'Ask the customer for',aiWm:'Watermark',
+  checking:'Checking the photo…',aiScore:'AI / editing likelihood',aiDamage:'Damage plausible',aiAsk:'Ask the customer for',aiWm:'Watermark',
   rate:'Too many requests — please try again shortly.',aiFail:'The check could not finish — please try again.',
   promptLang:'Write every text value in British English.'
 },
@@ -336,7 +355,7 @@ zh:{
   title:'Proofz 退款相片驗證',
   repH:'分析報告',thCheck:'檢查項目',thResult:'結果',thFound:'發現',thWhy:'為甚麼重要',actH:'建議下一步',more:'查看完整分析 ↓',
   st_bad:'紅旗',st_warn:'留意',st_ok:'正常',st_na:'未能檢查',
-  c_ai:'檔案內的 AI 標記',c_stock:'圖庫來源',c_cam:'相機資料',c_time:'拍攝時間與寄出日期',c_edit:'修圖軟件',c_clone:'複製貼上區域',c_ela:'壓縮一致性（ELA）',c_bg:'背景',c_dims:'圖片尺寸',c_claude:'Claude 視覺檢查',
+  c_ai:'檔案內的 AI 標記',c_stock:'圖庫來源',c_cam:'相機資料',c_time:'拍攝時間與寄出日期',c_edit:'修圖軟件',c_clone:'複製貼上區域',c_ela:'壓縮一致性（ELA）',c_bg:'背景',c_dims:'圖片尺寸',c_claude:'AI 視覺檢查',
   w_ai:'ChatGPT、Gemini、Meta AI、Firefly 等工具常在檔案寫入標記。標記可被刪除，所以「沒有」不等於真相。',
   w_stock:'有客人會用圖庫下載的圖片冒充自己拍的相。',
   w_cam:'手機直出的相片會記錄型號和時間；截圖、通訊軟件轉傳和 AI 圖都沒有。',
@@ -350,7 +369,7 @@ zh:{
   f_aiNone:'沒有發現 AI 標記',f_stockNone:'檔名和檔案資料不符合已知圖庫格式',f_timeNoShip:'在上方填寫寄出日期即可檢查',f_timeNoDate:'檔案沒有拍攝時間',
   f_editNone:'沒有修圖軟件記錄',f_noImg:'瀏覽器無法開啟此圖片',f_elaOk:'全圖壓縮誤差分佈平均',
   f_bgWhite:p=>`邊緣約 ${p}% 是純白影樓背景`,f_bgOk:'不是純白影樓背景',f_dimsOk:(w,h)=>`${w} × ${h} 不是 AI 常用尺寸`,
-  f_claudeRun:'未執行，可使用下方的 Claude 檢查',f_claudeNA:'此網站暫未提供',
+  f_claudeRun:'未執行，可使用下方的 AI 視覺檢查',f_claudeNA:'此網站暫未提供',
   sumCounts:(run,c,p,na)=>`已完成 ${run} 項檢查：${c} 項有疑點，${p} 項正常${na?`，${na} 項未能檢查`:''}。`,
   sumMain:x=>`最大疑點：${x}。`,sumNone:'沒有發現疑點，但這不等於相片一定真實。',
   a_reverse:'用 <a href="https://lens.google.com">Google Lens</a> 或 <a href="https://tineye.com">TinEye</a> 以圖搜圖。如果網上早已有這張圖，就不是客人自己拍的。',
@@ -360,10 +379,10 @@ zh:{
   a_original:'請客人用電郵傳送原相（不要截圖或 WhatsApp 轉傳），以便核對相機資料。',
   a_return:'有價值的貨品，先收回實物再退款，運費可由你預付。',
   a_ship:'在上方填寫寄出日期，核對相片拍攝時間。',
-  a_claude:'使用下方的 Claude 視覺檢查，分析圖片內容。',
+  a_claude:'使用下方的 AI 視覺檢查，分析圖片內容。',
   a_none:'未見明顯疑點。高價貨品退款前，仍建議多要一張不同角度的相。',
   h1:'客人交來的「破損相」，信得過嗎？',
-  lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。分析全部在你的瀏覽器內進行，相片不會上傳。',
+  lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。檢查在你的瀏覽器內進行；只有選擇 AI 視覺檢查時，相片才會傳送出去。',
   drop:'拖相片到這裏，或',pick:'選擇相片',scoreLbl:'/ 100 可疑程度',analysing:'分析中…',
   shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',
   note:'評分只供參考，不能單憑此判定客人造假。',
@@ -372,8 +391,15 @@ zh:{
   elaCap:'<strong>ELA 錯誤層級分析</strong>：把相片重新壓縮後比較差異。被修改的區域壓縮次數不同，會比四周更亮。',
   noiseCap:'<strong>噪點分佈</strong>：手機相機會留下全畫面一致的細微噪點。AI 圖或貼上的部分往往特別平滑，或噪點質感不同。',
   metaH:'檔案資料（Metadata）',thItem:'項目',thVal:'內容',thMean:'代表甚麼',
-  aiH:'Claude 視覺檢查',
-  aiP:'請 Claude 細看相片：碎片能否拼回原物、陰影和光源是否一致、有沒有 AI 圖常見的破綻。',
+  aiH:'AI 視覺檢查',
+  aiP:'由 AI 細看相片內容：碎片能否拼回原物、陰影和光源是否一致、有沒有水印、有沒有 AI 圖常見的破綻。',
+  aiNoteClaude:'按下後會把縮細至 1024 像素的相片傳送給 Claude 分析。',aiNoteGemini:'按下後會把縮細至 1024 像素的相片傳送給 Google Gemini 分析，Proofz 不會儲存。',
+  mH:'免費 AI 模型檢查',mP:'開源偵測模型在你自己的裝置上運行，分辨 AI 圖和真實相片，不會上傳任何資料。',mBtn:'開始模型檢查',
+  mNote:'第一次使用要下載模型（約 200 MB），之後會快取。建議用電腦。',mLoading:p=>`下載模型中… ${p}%`,mPrep:'啟動模型中…',mRun:'分析圖片中…',
+  mScore:'AI 生成可能性',mHi:'模型頗肯定這是 AI 生成的圖片。',mMid:'訊號不一：模型偏向判斷為 AI。',mLo:'模型偏向判斷為真實相片。',
+  mCaveat:'如果只是在真相上用 AI 加上破損，或用最新的生成器，模型可能會看漏。',mFail:'此裝置未能載入或執行模型，請用較新版本 Chrome 或 Edge 的電腦再試。',
+  c_model:'開源 AI 模型',w_model:'以大量真實和 AI 圖片訓練的偵測模型。檔案沒有標記時有用，但較新的生成器可能騙過它。',
+  f_modelRun:'未執行，可使用下方的免費模型檢查',ev_model:p=>`開源模型：${p}% 可能是 AI 生成`,a_model:'使用下方的免費 AI 模型檢查，作第二意見。',
   aiBtn:'開始檢查',aiNote:'按下後會把縮細至 1024 像素的相片傳送給 Claude 分析。',aiNone:'未檢查。',
   stepsH:'下一步：比技術更有效的做法',
   s1:'<strong>要求多角度相片或短片</strong>從三個角度拍攝，或拍一段 10 秒影片轉動碎片。AI 很難即時造出一致的多角度證據。',
@@ -394,9 +420,9 @@ zh:{
   ev_before:'拍攝時間早於貨品寄出日期',ev_after:'拍攝時間在寄出日期之後',
   ev_clone:'發現疑似複製貼上的區域（相中框 A → B）',ev_noClone:'沒有發現複製貼上的區域',
   ev_ela:'ELA 圖有局部異常亮點，請查看下方改圖痕跡圖',
-  ev_claude:n=>`Claude 視覺檢查評分 ${n}/100`,
+  ev_claude:n=>`AI 視覺檢查評分 ${n}/100`,
   ev_wm:w=>`相中有圖庫／網站水印「${w}」，很可能是網上下載的圖片`,
-  ev_render:'Claude 判斷為 3D 渲染圖，不似實拍',ev_shot:'Claude 判斷為截圖，原檔資料已流失',
+  ev_render:'AI 視覺檢查判斷為 3D 渲染圖，不似實拍',ev_shot:'AI 視覺檢查判斷為截圖，原檔資料已流失',
   lv_high:'高度可疑',lv_mid:'有疑點，建議索取更多證據',lv_low:'未見明顯疑點（不代表一定真實）',
   lv_comp:'高度可疑：原相曾被 AI 修改，破損部分可能是加上去的',
   lv_gen:'高度可疑：檔案標明整張由 AI 生成',
@@ -409,7 +435,7 @@ zh:{
   demoCap:'示範圖：由程式繪製的破杯相，刻意把一塊碎片複製到右下角（框 A → B）。換上你自己的相片試試。',
   rpTitle:'Proofz 相片驗證報告',rpFile:'檔案：',rpScore:'可疑程度：',rpNote:'注意：評分只供參考。',
   copied:'已複製報告',copyFail:'未能複製，請手動選取',
-  checking:'Claude 正在檢查相片…',aiScore:'AI／改圖可能性',aiDamage:'破損是否合理',aiAsk:'建議索取',aiWm:'水印',
+  checking:'正在檢查相片…',aiScore:'AI／改圖可能性',aiDamage:'破損是否合理',aiAsk:'建議索取',aiWm:'水印',
   rate:'使用太頻繁，請稍後再試。',aiFail:'檢查未能完成，請再試一次。',
   promptLang:'所有文字欄位用繁體中文。'
 }};
@@ -423,7 +449,8 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});
   document.querySelectorAll('[data-ih]').forEach(el=>{el.innerHTML=t(el.dataset.ih)}); // our own static strings only
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
-  if(S){$('#cap').textContent=S.demo?t('demoCap'):S.file.name;if(!S.bm)draw();metaTable();score();if(S.claude==null)$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`}
+  if(S){$('#cap').textContent=S.demo?t('demoCap'):S.file.name;if(!S.bm)draw();metaTable();score();if(S.claude==null)$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;renderModel()}
+  if(vision)$('#aiNote').textContent=t(vision==='claude'?'aiNoteClaude':'aiNoteGemini');
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('proofz-lang',lang)}catch(e){}applyLang()}));
 
@@ -434,7 +461,6 @@ function draw(){
   if(S.cl&&S.cl.found){const lw=Math.max(3,S.w/240);S.cl.boxes.forEach((r,i)=>{const sc=S.w/S.W;x.lineWidth=lw;x.strokeStyle=i?'#e3120b':'#2e6f8e';x.strokeRect(r[0]*sc,r[1]*sc,(r[2]-r[0])*sc,(r[3]-r[1])*sc);x.fillStyle=x.strokeStyle;const fs=Math.max(16,S.w/40);x.font=`bold ${fs}px sans-serif`;x.fillText(i?'B':'A',r[0]*sc+6,r[1]*sc+fs+4)})}
 }
 
-let claudeAvail=null;
 function bgWhite(bm){
   const w=200,h=Math.max(1,Math.round(200*bm.height/bm.width)),c=mk(w,h),x=c.getContext('2d',{willReadFrequently:true});x.drawImage(bm,0,0,w,h);
   const d=x.getImageData(0,0,w,h).data,bw=Math.max(2,Math.round(Math.min(w,h)*.08));let n=0,k=0;
@@ -465,12 +491,14 @@ function score(){
     if(S.bg>.7)chk('bg','warn',t('f_bgWhite',Math.round(S.bg*100)),10);else chk('bg','ok',t('f_bgOk'));
   }
   if(GEN_DIMS.includes(S.W+'x'+S.H))chk('dims','warn',t('ev_dims',S.W,S.H),8);else chk('dims','ok',t('f_dimsOk',S.W,S.H));
+  if(S.model!=null){const p=S.model;chk('model',p>=80?'bad':p>=50?'warn':'ok',t('ev_model',p),Math.round((p-50)*.5))}
+  else chk('model','na',t(S.bm?'f_modelRun':'f_noImg'));
   if(S.claude!=null){
     // with no camera metadata to lean on, the visual check carries more weight
     let w=Math.round((S.claude-50)*((cam&&dto)?.4:.8));const f=[t('ev_claude',S.claude)];
     if(S.wm){w+=40;f.push(t('ev_wm',S.wm))}else if(S.src==='render'){w+=15;f.push(t('ev_render'))}else if(S.src==='screenshot'){w+=5;f.push(t('ev_shot'))}
     chk('claude',S.claude>=60||S.wm?'bad':S.claude>=35?'warn':'ok',f.join(' · '),w);
-  }else chk('claude','na',t(claudeAvail?'f_claudeRun':'f_claudeNA'));
+  }else chk('claude','na',t(vision?'f_claudeRun':'f_claudeNA'));
   sc=Math.max(5,Math.min(100,sc));
   const lvl=sc>=60?[t('lv_high'),'var(--red)']:sc>=30?[t('lv_mid'),'var(--amb)']:[t('lv_low'),'var(--ok)'];
   if(m.composite)lvl[0]=t('lv_comp');else if(m.iptc)lvl[0]=t('lv_gen');
@@ -491,7 +519,8 @@ function score(){
   if(has('cam'))A.push('a_original');
   if(sc>=60)A.push('a_return');
   if(!ship)A.push('a_ship');
-  if(claudeAvail&&S.claude==null)A.push('a_claude');
+  if(vision&&S.claude==null)A.push('a_claude');
+  if(S.bm&&S.model==null)A.push('a_model');
   if(!conc.length)A.push('a_none');
   $('#acts').innerHTML=A.map(k=>`<li>${t(k)}</li>`).join(''); // our own static strings only
   const tmp=document.createElement('div');
@@ -511,7 +540,7 @@ function metaTable(){
 async function analyse(file,demo){
   $('#vt').textContent=t('analysing');$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
   const buf=await file.arrayBuffer();
-  S={file,meta:parseMeta(buf),claude:null,demo};
+  S={file,meta:parseMeta(buf),claude:null,model:null,demo};$('#mOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
   try{S.bm=await createImageBitmap(file)}catch(e){S.bm=null}
   S.W=S.bm?S.bm.width:800;S.H=S.bm?S.bm.height:500;
   const k=Math.min(1,1200/Math.max(S.W,S.H));S.w=Math.round(S.W*k);S.h=Math.round(S.H*k);
@@ -549,28 +578,75 @@ $('#copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('copyFail'))}
 });
 
+// ---------- AI visual check: Claude inside a Claude artifact, otherwise Gemini through /api/check ----------
 const aiBtn=$('#aiBtn'),aiOut=$('#aiOut');
+let vision=null,sampleFn=null;
+const toB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
+const shrink=(max,q)=>{const k=Math.min(1,max/Math.max(S.W,S.H)),c=mk(Math.round(S.W*k),Math.round(S.H*k));c.getContext('2d').drawImage(S.bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))};
+function renderVision(j){
+  const n=Math.max(0,Math.min(100,Math.round(+j.ai_score||0)));S.claude=n;S.src=String(j.source||'').toLowerCase();S.wm=String(j.watermark||'').trim().slice(0,40);score();
+  aiOut.innerHTML=`<p><strong>${esc(t('aiScore'))}: ${n}/100</strong></p><p>${esc(j.verdict||'')}</p>${Array.isArray(j.signs)&&j.signs.length?'<ul>'+j.signs.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><strong>${esc(t('aiDamage'))}:</strong> ${esc(j.damage||'—')}</p><p><strong>${esc(t('aiAsk'))}:</strong> ${esc(j.ask||'—')}</p>${S.wm?`<p><strong>${esc(t('aiWm'))}:</strong> ${esc(S.wm)}</p>`:''}`;
+}
+function setVision(v){vision=v;$('#aiSec').hidden=!v;$('#aiNote').textContent=v?t(v==='claude'?'aiNoteClaude':'aiNoteGemini'):'';score()}
 (async()=>{
-  const sample=window.claude?await window.claude.use('sample'):null;
-  claudeAvail=!!sample;score();
-  if(!sample){$('#aiSec').hidden=true;return}
-  aiBtn.addEventListener('click',async()=>{
-    if(!S||!S.bm)return;
-    aiBtn.disabled=true;aiOut.innerHTML=`<p>${esc(t('checking'))}</p>`;
-    try{
-      const k=Math.min(1,1024/Math.max(S.W,S.H)),c=mk(Math.round(S.W*k),Math.round(S.H*k));c.getContext('2d').drawImage(S.bm,0,0,c.width,c.height);
-      const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
-      const prompt='You are a photo forensics assistant helping small UK shops review "damaged item" photos that customers submit with refund requests. Judge only from the image itself; do not assume. Reply with one JSON object and nothing else: {"ai_score":integer 0-100 for how likely the image is AI-generated or AI/photo-edited,"verdict":"one-sentence summary","signs":["specific observations, at most 5"],"damage":"whether the damage is physically plausible: would the pieces fit back into the original object, and are the breaks, shadows, light sources and reflections consistent","ask":"extra evidence to request from the customer","source":"one of photo, ai, render (3D render), stock (stock photo) or screenshot","watermark":"any visible stock or website watermark text (e.g. dreamstime, shutterstock), or empty"}. Keep the keys and the source value in English. '+t('promptLang')+' If unsure, say so; do not inflate the score.';
-      const res=await sample(prompt,{images:[blob],modelTier:'default'});
-      const j=JSON.parse((res.text.match(/\{[\s\S]*\}/)||['{}'])[0]);
-      const n=Math.max(0,Math.min(100,Math.round(+j.ai_score||0)));S.claude=n;S.src=String(j.source||'').toLowerCase();S.wm=String(j.watermark||'').trim().slice(0,40);score();
-      aiOut.innerHTML=`<p><strong>${esc(t('aiScore'))}: ${n}/100</strong></p><p>${esc(j.verdict||'')}</p>${Array.isArray(j.signs)&&j.signs.length?'<ul>'+j.signs.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':''}<p><strong>${esc(t('aiDamage'))}:</strong> ${esc(j.damage||'—')}</p><p><strong>${esc(t('aiAsk'))}:</strong> ${esc(j.ask||'—')}</p>${S.wm?`<p><strong>${esc(t('aiWm'))}:</strong> ${esc(S.wm)}</p>`:''}`;
-    }catch(err){
-      if(err&&err.code==='not_granted'){$('#aiSec').hidden=true;claudeAvail=false;score()}
-      else aiOut.innerHTML=`<p>${esc(err&&err.code==='rate_limited'?t('rate'):t('aiFail'))}</p>`;
-    }finally{aiBtn.disabled=false}
-  });
+  try{sampleFn=window.claude?await window.claude.use('sample'):null}catch(e){sampleFn=null}
+  if(sampleFn){setVision('claude');return}
+  try{const r=await fetch('/api/health',{cache:'no-store'});const j=r.ok?await r.json():null;setVision(j&&j.ok?'gemini':false)}catch(e){setVision(false)}
 })();
+aiBtn.addEventListener('click',async()=>{
+  if(!S||!S.bm||!vision)return;
+  aiBtn.disabled=true;aiOut.innerHTML=`<p>${esc(t('checking'))}</p>`;
+  try{
+    const blob=await shrink(1024,.88);
+    if(vision==='claude'){
+      const prompt='You are a photo forensics assistant helping small UK shops review "damaged item" photos that customers submit with refund requests. Judge only from the image itself; do not assume. Reply with one JSON object and nothing else: {"ai_score":integer 0-100 for how likely the image is AI-generated or AI/photo-edited,"verdict":"one-sentence summary","signs":["specific observations, at most 5"],"damage":"whether the damage is physically plausible: would the pieces fit back into the original object, and are the breaks, shadows, light sources and reflections consistent","ask":"extra evidence to request from the customer","source":"one of photo, ai, render (3D render), stock (stock photo) or screenshot","watermark":"any visible stock or website watermark text (e.g. dreamstime, shutterstock), or empty"}. Keep the keys and the source value in English. '+t('promptLang')+' If unsure, say so; do not inflate the score.';
+      const res=await sampleFn(prompt,{images:[blob],modelTier:'default'});
+      renderVision(JSON.parse((res.text.match(/\{[\s\S]*\}/)||['{}'])[0]));
+    }else{
+      const r=await fetch('/api/check',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({image:await toB64(blob),lang})});
+      const j=await r.json().catch(()=>({}));
+      if(r.status===429)throw{code:'rate_limited'};
+      if(!r.ok||!j.result)throw{code:'upstream'};
+      renderVision(j.result);
+    }
+  }catch(err){
+    if(err&&err.code==='not_granted'){setVision(false)}
+    else aiOut.innerHTML=`<p>${esc(err&&err.code==='rate_limited'?t('rate'):t('aiFail'))}</p>`;
+  }finally{aiBtn.disabled=false}
+});
+
+// ---------- Free AI model check: open-source detector running in the browser (Transformers.js) ----------
+const mBtn=$('#mBtn'),mOut=$('#mOut'),mProg=$('#mProg');let clf=null;
+if(window.claude)$('#modelSec').hidden=true; // a Claude artifact cannot download the model (content security policy)
+const TFJS='https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2/dist/transformers.min.js',MODEL_ID='SoldadoXara/ai-image-detector-deploy-ONNX';
+function renderModel(){
+  if(S.model==null){mOut.innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;return}
+  const p=S.model;mOut.innerHTML=`<p><strong>${esc(t('mScore'))}: ${p}%</strong></p><p>${esc(t(p>=80?'mHi':p>=50?'mMid':'mLo'))}</p><p class="note">${esc(t('mCaveat'))}</p>`;
+}
+mBtn.addEventListener('click',async()=>{
+  if(!S||!S.bm)return;
+  mBtn.disabled=true;
+  const say=k=>{mOut.innerHTML=`<p>${esc(k)}</p>`};
+  try{
+    if(!clf){
+      say(t('mPrep'));
+      const tf=await import(TFJS);
+      tf.env.allowLocalModels=false;
+      const files={};mProg.hidden=false;
+      clf=await tf.pipeline('image-classification',MODEL_ID,{dtype:'uint8',device:'wasm',progress_callback:e=>{
+        if(e.status==='progress'&&e.total){files[e.file]=[e.loaded,e.total];let a=0,b=0;for(const k in files){a+=files[k][0];b+=files[k][1]}const pc=Math.round(a/b*100);mProg.firstElementChild.style.width=pc+'%';say(t('mLoading',pc))}
+      }});
+      mProg.hidden=true;
+    }
+    say(t('mRun'));
+    const k=Math.min(1,512/Math.max(S.W,S.H)),c=mk(Math.round(S.W*k),Math.round(S.H*k));c.getContext('2d').drawImage(S.bm,0,0,c.width,c.height);
+    const out=await clf(c.toDataURL('image/jpeg',.92),{top_k:2});
+    const a=(out||[]).find(o=>o.label==='artificial');
+    S.model=Math.round((a?a.score:0)*100);renderModel();score();
+  }catch(err){
+    console.error(err);clf=null;mProg.hidden=true;mOut.innerHTML=`<p>${esc(t('mFail'))}</p>`;
+  }finally{mBtn.disabled=false}
+});
 
 applyLang();
 demoFile().then(f=>analyse(f,true));
