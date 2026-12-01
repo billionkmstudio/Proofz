@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="zh-Hant">
+<html lang="en-GB">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Proofz 相片驗證</title>
+<title>Proofz – refund photo checker</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -63,7 +63,10 @@ th{font-weight:600;color:var(--mute)}td{overflow-wrap:anywhere}
 .steps strong{display:block}
 .note{font-size:13px;color:var(--mute)}
 a{color:var(--slate)}
-footer{border-top:3px solid var(--ink);padding:20px max(5vw,16px);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px 18px}
+footer{border-top:3px solid var(--ink);padding:20px max(5vw,16px);font-size:14px;color:var(--mute);display:flex;flex-wrap:wrap;justify-content:center;text-align:center;gap:6px 18px}
+footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}footer a:hover{color:var(--ink)}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.lang{display:flex;box-shadow:inset 0 0 0 2px var(--ink);margin-bottom:14px}.lang button{min-height:40px;padding:0 14px;background:transparent;color:var(--ink);font-size:14px}.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 .toast.on{opacity:1}
 @media(max-width:860px){.stage .wrap,.ai{grid-template-columns:minmax(0,1fr)}}
@@ -72,79 +75,71 @@ footer{border-top:3px solid var(--ink);padding:20px max(5vw,16px);font-size:14px
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
 <body>
 <header class="band top"><div class="wrap">
-  <span class="tab">Proofz</span>
-  <h1>客人交嚟嘅「破損相」，信得過嗎？</h1>
-  <p class="lede">上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡同複製區域，再給出可疑程度評分。分析全部在你的瀏覽器內進行，相片不會上傳。</p>
+  <div class="topbar">
+    <span class="tab">Proofz</span>
+    <div class="lang" role="group" aria-label="Language / 語言"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
+  </div>
+  <h1 data-i="h1">Is this “damaged item” photo genuine?</h1>
+  <p class="lede" data-i="lede">Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. Everything runs in your browser — the photo is never uploaded.</p>
 </div></header>
 
 <main>
 <section class="band stage"><div class="wrap">
   <div class="viewer" id="viewer">
-    <label class="drop" id="drop" for="file"><span>拖相片到這裏，或</span><span class="btn" style="display:inline-flex;align-items:center" role="button">選擇相片</span></label>
+    <label class="drop" id="drop" for="file"><span data-i="drop">Drag a photo here, or</span><span class="btn" style="display:inline-flex;align-items:center" role="button" data-i="pick">Choose photo</span></label>
     <input type="file" id="file" accept="image/*" hidden>
-    <canvas id="view" width="900" height="640" aria-label="受檢相片"></canvas>
-    <p class="cap" id="cap">載入中…</p>
+    <canvas id="view" width="900" height="640" aria-label="Photo under examination"></canvas>
+    <p class="cap" id="cap">Loading…</p>
   </div>
   <aside class="verdict" aria-live="polite">
-    <div class="score"><span id="num">–</span><small>/ 100 可疑程度</small></div>
+    <div class="score"><span id="num">–</span><small data-i="scoreLbl">/ 100 suspicion</small></div>
     <div class="meter"><i id="bar"></i></div>
-    <p class="vt" id="vt">分析中…</p>
-    <label class="f">貨品寄出日期（選填，用來核對拍攝時間）<input type="date" id="ship"></label>
+    <p class="vt" id="vt">Analysing…</p>
+    <label class="f"><span data-i="shipLbl">Dispatch date (optional, to check when the photo was taken)</span><input type="date" id="ship"></label>
     <ul class="ev" id="ev"></ul>
-    <div class="btns"><button id="copy" class="ghost">複製報告</button></div>
-    <p class="note">評分只供參考，不能單憑此判定客人造假。</p>
+    <div class="btns"><button id="copy" class="ghost" data-i="copy">Copy report</button></div>
+    <p class="note" data-i="note">The score is guidance only. Never accuse a customer of fraud on the score alone.</p>
   </aside>
 </div></section>
 
 <section class="band maps"><div class="wrap">
-  <h2>改圖痕跡圖</h2>
-  <p class="lede">真實相片的光暗通常均勻散佈。如果某一塊特別亮、邊緣特別整齊，代表那裏可能被貼上或修改過。</p>
+  <h2 data-i="mapsH">Editing trace maps</h2>
+  <p class="lede" data-i="mapsLede">In a genuine photo, compression error and noise are spread fairly evenly. A patch that glows brighter or has unusually clean edges may have been pasted in or edited.</p>
   <div class="grid">
-    <figure><canvas id="elaC" width="10" height="10"></canvas><figcaption><strong>ELA 錯誤層級分析</strong>：把相片重新壓縮後比較差異。被修改的區域壓縮次數不同，會比四周更亮。</figcaption></figure>
-    <figure><canvas id="noiseC" width="10" height="10"></canvas><figcaption><strong>噪點分佈</strong>：手機相機會留下全畫面一致的細微噪點。AI 圖或貼上的部分往往特別平滑，或噪點質感不同。</figcaption></figure>
+    <figure><canvas id="elaC" width="10" height="10"></canvas><figcaption data-ih="elaCap"><strong>Error Level Analysis (ELA)</strong>: the photo is re-compressed and compared. Edited areas have been compressed a different number of times and show up brighter.</figcaption></figure>
+    <figure><canvas id="noiseC" width="10" height="10"></canvas><figcaption data-ih="noiseCap"><strong>Noise map</strong>: phone cameras leave fine, even noise across the whole frame. AI images and pasted areas are often unusually smooth or have a different grain.</figcaption></figure>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>檔案資料（Metadata）</h2>
-  <table class="stack"><thead><tr><th>項目</th><th>內容</th><th>代表甚麼</th></tr></thead><tbody id="meta"></tbody></table>
+  <h2 data-i="metaH">File details (metadata)</h2>
+  <table class="stack"><thead><tr><th data-i="thItem">Item</th><th data-i="thVal">Value</th><th data-i="thMean">What it means</th></tr></thead><tbody id="meta"></tbody></table>
 </div></section>
 
 <section class="band panel" id="aiSec"><div class="wrap ai">
   <div>
-    <h2>Claude 視覺檢查</h2>
-    <p>請 Claude 細看相片：碎片能否拼回原物、陰影和光源是否一致、有沒有 AI 圖常見的破綻。</p>
-    <button id="aiBtn">開始檢查</button>
-    <p class="note">按下後會把縮細至 1024 像素的相片傳送給 Claude 分析。</p>
+    <h2 data-i="aiH">Claude visual check</h2>
+    <p data-i="aiP">Ask Claude to inspect the photo: would the pieces fit back together, are the shadows and lighting consistent, and are there typical signs of an AI image?</p>
+    <button id="aiBtn" data-i="aiBtn">Run check</button>
+    <p class="note" data-i="aiNote">This sends a copy resized to 1024 px to Claude for analysis.</p>
   </div>
-  <div id="aiOut"><p class="note">未檢查。</p></div>
+  <div id="aiOut"><p class="note" data-i="aiNone">Not checked yet.</p></div>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>下一步：比技術更有效的做法</h2>
+  <h2 data-i="stepsH">Next steps: what works better than technology</h2>
   <ol class="steps">
-    <li><strong>要求多角度相片或短片</strong>從三個角度拍攝，或拍一段 10 秒影片轉動碎片。AI 很難即時造出一致的多角度證據。</li>
-    <li><strong>相中放手寫字條</strong>寫上今天日期和訂單編號，與碎片一起拍攝。</li>
-    <li><strong>要求寄回貨品</strong>高價貨品先收回實物再退款，運費可由你預付。</li>
-    <li><strong>要原檔，不要截圖</strong>請客人用電郵傳送原相，WhatsApp 和截圖會刪去 metadata。</li>
-    <li><strong>核對內容憑證</strong>如果顯示有 C2PA，可到 <a href="https://contentcredentials.org/verify">contentcredentials.org/verify</a> 查看來源。</li>
-    <li><strong>以圖搜圖</strong>用 <a href="https://lens.google.com">Google Lens</a> 或 <a href="https://tineye.com">TinEye</a> 搜尋，如果網上早已有同一張圖，就是下載回來的。</li>
-    <li><strong>保留記錄並舉報</strong>確認詐騙可向付款平台提出爭議，並向 Action Fraud 舉報。</li>
+    <li data-ih="s1"></li><li data-ih="s2"></li><li data-ih="s3"></li><li data-ih="s4"></li><li data-ih="s5"></li><li data-ih="s6"></li><li data-ih="s7"></li>
   </ol>
 </div></section>
 </main>
 
-<footer><span>© 2026 Billion Studio</span><span>Proofz v0.1.3</span><span>info@billionstudio.app</span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.2.0</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
 {
-const $=s=>document.querySelector(s);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-let S=null;
-
-const AI_MARKS=[[/midjourney/i,'Midjourney'],[/DALL[·\-· ]?E/i,'DALL·E'],[/OpenAI|ChatGPT/,'OpenAI / ChatGPT'],[/Stable ?Diffusion/i,'Stable Diffusion'],[/ComfyUI/i,'ComfyUI'],[/Negative prompt:/i,'SD WebUI 生成參數'],[/Adobe Firefly/i,'Adobe Firefly'],[/Imagen|Gemini|Google AI/,'Google Gemini / Imagen'],[/\bFLUX\b/,'FLUX'],[/Leonardo\.?Ai/i,'Leonardo.Ai'],[/Ideogram/i,'Ideogram'],[/NovelAI/i,'NovelAI'],[/\bGrok\b/,'Grok'],[/Meta AI|Meta Media Foundation/,'Meta AI'],[/Galaxy AI|Generative Edit/,'Samsung Galaxy AI'],[/Image Playground|Clean ?Up/,'Apple Image Playground / Clean Up'],[/Microsoft Designer|Bing Image Creator/i,'Microsoft Designer'],[/Generative Fill/i,'Photoshop 生成式填色'],[/Magic Editor|Magic Eraser/i,'Google Magic Editor']];
+const AI_MARKS=[[/midjourney/i,'Midjourney'],[/DALL[·\-· ]?E/i,'DALL·E'],[/OpenAI|ChatGPT/,'OpenAI / ChatGPT'],[/Stable ?Diffusion/i,'Stable Diffusion'],[/ComfyUI/i,'ComfyUI'],[/Negative prompt:/i,'SD WebUI parameters'],[/Adobe Firefly/i,'Adobe Firefly'],[/Imagen|Gemini|Google AI/,'Google Gemini / Imagen'],[/\bFLUX\b/,'FLUX'],[/Leonardo\.?Ai/i,'Leonardo.Ai'],[/Ideogram/i,'Ideogram'],[/NovelAI/i,'NovelAI'],[/\bGrok\b/,'Grok'],[/Meta AI|Meta Media Foundation/,'Meta AI'],[/Galaxy AI|Generative Edit/,'Samsung Galaxy AI'],[/Image Playground|Clean ?Up/,'Apple Image Playground / Clean Up'],[/Microsoft Designer|Bing Image Creator/i,'Microsoft Designer'],[/Generative Fill/i,'Photoshop Generative Fill'],[/Magic Editor|Magic Eraser/i,'Google Magic Editor']];
 const EDIT_RX=/Photoshop|GIMP|Snapseed|Picsart|Lightroom|Canva|Facetune|Meitu|Pixelmator|Affinity|Fotor|PhotoDirector/i;
 const GEN_DIMS=['1024x1024','1024x1536','1536x1024','1792x1024','1024x1792','512x512','768x768','896x1152','1152x896','832x1216','1216x832','2048x2048','1344x768','768x1344'];
 const T0={0x010F:'Make',0x0110:'Model',0x0131:'Software',0x0132:'DateTime',0x8769:'ExifIFD',0x8825:'GPS'};
@@ -167,8 +162,8 @@ function parseMeta(buf){
   const rx=/Exif|eXIf|EXIF/g;let r,t=-1;
   while((r=rx.exec(str))){const k=str.slice(r.index+4,r.index+24).search(/II\*\x00|MM\x00\*/);if(k>=0){t=r.index+4+k;break}}
   if(t>=0){try{const dv=new DataView(buf),le=b[t]===0x49,o={};readIfd(dv,t,dv.getUint32(t+4,le),le,T0,o);if(o.ExifIFD)readIfd(dv,t,o.ExifIFD,le,T1,o);m.exif=o}catch(e){}}
-  if(/compositeWithTrainedAlgorithmicMedia/i.test(str)){m.iptc='AI 修改過的相片 (compositeWithTrainedAlgorithmicMedia)';m.composite=true}
-  else if(/trainedAlgorithmicMedia/i.test(str))m.iptc='AI 生成 (trainedAlgorithmicMedia)';
+  if(/compositeWithTrainedAlgorithmicMedia/i.test(str)){m.iptc='comp';m.composite=true}
+  else if(/trainedAlgorithmicMedia/i.test(str))m.iptc='gen';
   for(const[re,n]of AI_MARKS)if(re.test(str))m.ai.push(n);
   m.c2pa=/c2pa|jumb|caBX/.test(str);
   const ct=(str.match(/CreatorTool[=>"']+([^"'<]{1,80})/)||[])[1]||'';const sw=((m.exif&&m.exif.Software)||'')+' '+ct;const em=sw.match(EDIT_RX);if(em)m.edit=em[0]; // only tool fields: 'Photoshop 3.0' APP13 headers appear in many plain JPEGs
@@ -232,9 +227,134 @@ function clones(src,W,H){
   return{found:false,n:list.length?list[0][1].n:0};
 }
 
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
+let S=null;
+const VERSION='v0.2.0';
+
+const T={
+en:{
+  title:'Proofz – refund photo checker',
+  h1:'Is this “damaged item” photo genuine?',
+  lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. Everything runs in your browser — the photo is never uploaded.',
+  drop:'Drag a photo here, or',pick:'Choose photo',scoreLbl:'/ 100 suspicion',analysing:'Analysing…',
+  shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',
+  note:'The score is guidance only. Never accuse a customer of fraud on the score alone.',
+  mapsH:'Editing trace maps',
+  mapsLede:'In a genuine photo, compression error and noise are spread fairly evenly. A patch that glows brighter or has unusually clean edges may have been pasted in or edited.',
+  elaCap:'<strong>Error Level Analysis (ELA)</strong>: the photo is re-compressed and compared. Edited areas have been compressed a different number of times and show up brighter.',
+  noiseCap:'<strong>Noise map</strong>: phone cameras leave fine, even noise across the whole frame. AI images and pasted areas are often unusually smooth or have a different grain.',
+  metaH:'File details (metadata)',thItem:'Item',thVal:'Value',thMean:'What it means',
+  aiH:'Claude visual check',
+  aiP:'Ask Claude to inspect the photo: would the pieces fit back together, are the shadows and lighting consistent, and are there typical signs of an AI image?',
+  aiBtn:'Run check',aiNote:'This sends a copy resized to 1024 px to Claude for analysis.',aiNone:'Not checked yet.',
+  stepsH:'Next steps: what works better than technology',
+  s1:'<strong>Ask for more angles or a short video</strong>Three angles, or a 10-second video turning the pieces. AI struggles to produce consistent multi-angle evidence on demand.',
+  s2:'<strong>Ask for a handwritten note in shot</strong>Today’s date and the order number, photographed with the pieces.',
+  s3:'<strong>Ask for the item back</strong>For higher-value items, get the item back before refunding. You can prepay the postage.',
+  s4:'<strong>Ask for the original file, not a screenshot</strong>Ask the customer to email the original photo. WhatsApp and screenshots strip the metadata.',
+  s5:'<strong>Check Content Credentials</strong>If C2PA is shown, check where the image came from at <a href="https://contentcredentials.org/verify">contentcredentials.org/verify</a>.',
+  s6:'<strong>Reverse image search</strong>Search with <a href="https://lens.google.com">Google Lens</a> or <a href="https://tineye.com">TinEye</a>. If the same image is already online, it was downloaded.',
+  s7:'<strong>Keep records and report</strong>For confirmed fraud, raise a dispute with your payment provider and report it to Action Fraud.',
+  sep:', ',
+  iptc_comp:'AI-edited photo (compositeWithTrainedAlgorithmicMedia)',iptc_gen:'AI-generated (trainedAlgorithmicMedia)',
+  ev_iptc:x=>'File is labelled: '+x,ev_ai:x=>'AI tool markers in the file: '+x,
+  ev_c2pa:'Contains C2PA Content Credentials — check the source at contentcredentials.org',
+  ev_cam:x=>'Full camera data: '+x,ev_camNoDate:'Camera model present, but no capture time',
+  ev_noCam:'No camera data (AI images, screenshots and photos sent via messaging apps all look like this)',
+  ev_edit:x=>'Processed with editing software: '+x,ev_dims:(w,h)=>`${w}×${h} is a common AI generator size`,
+  ev_before:'Photo was taken before the dispatch date',ev_after:'Photo was taken after the dispatch date',
+  ev_clone:'Possible copy-pasted area found (boxes A → B in the photo)',ev_noClone:'No copy-pasted areas found',
+  ev_ela:'ELA map shows an unusual local hotspot — see the editing trace maps below',
+  ev_claude:n=>`Claude visual check: ${n}/100`,
+  ev_wm:w=>`Stock or website watermark “${w}” in the photo — very likely downloaded from the internet`,
+  ev_render:'Claude judges this to be a 3D render, not a real photo',ev_shot:'Claude judges this to be a screenshot; the original file data is lost',
+  lv_high:'Highly suspicious',lv_mid:'Some red flags — ask for more evidence',lv_low:'No obvious red flags (not proof it is genuine)',
+  lv_comp:'Highly suspicious: the original photo was edited with AI — the damage may have been added',
+  lv_gen:'Highly suspicious: the file says the whole image is AI-generated',
+  m_file:'File name',m_type:'Format / size',unknown:'unknown',m_dims:'Dimensions',m_dimsNote:'Common AI size',
+  m_cam:'Camera',m_camYes:'Usually present in photos straight from a phone or camera',m_camNo:'Missing: may be AI, a screenshot or a forwarded copy',
+  m_lens:'Lens',m_time:'Capture time',m_timeNote:'Compare with the dispatch date',m_gps:'GPS',yes:'Yes',m_gpsNote:'GPS makes a real photo more likely',
+  m_sw:'Software',m_swNote:'Edited',m_ai:'AI markers',none:'None found',m_aiNote:'“None found” does not mean it is not AI — markers can be stripped',
+  m_c2pa:'C2PA credentials',m_c2paNote:'Can be verified online',
+  heic:'This browser cannot display this format (e.g. HEIC); only the metadata was checked',
+  demoCap:'Demo image: a broken cup drawn by code, with one shard deliberately copied to the bottom right (boxes A → B). Try one of your own photos.',
+  rpTitle:'Proofz photo check report',rpFile:'File: ',rpScore:'Suspicion: ',rpNote:'Note: the score is guidance only.',
+  copied:'Report copied',copyFail:'Could not copy — please select the text manually',
+  checking:'Claude is checking the photo…',aiScore:'AI / editing likelihood',aiDamage:'Damage plausible',aiAsk:'Ask the customer for',aiWm:'Watermark',
+  rate:'Too many requests — please try again shortly.',aiFail:'The check could not finish — please try again.',
+  promptLang:'Write every text value in British English.'
+},
+zh:{
+  title:'Proofz 退款相片驗證',
+  h1:'客人交來的「破損相」，信得過嗎？',
+  lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。分析全部在你的瀏覽器內進行，相片不會上傳。',
+  drop:'拖相片到這裏，或',pick:'選擇相片',scoreLbl:'/ 100 可疑程度',analysing:'分析中…',
+  shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',
+  note:'評分只供參考，不能單憑此判定客人造假。',
+  mapsH:'改圖痕跡圖',
+  mapsLede:'真實相片的壓縮誤差和噪點通常均勻散佈。如果某一塊特別亮、邊緣特別整齊，代表那裏可能被貼上或修改過。',
+  elaCap:'<strong>ELA 錯誤層級分析</strong>：把相片重新壓縮後比較差異。被修改的區域壓縮次數不同，會比四周更亮。',
+  noiseCap:'<strong>噪點分佈</strong>：手機相機會留下全畫面一致的細微噪點。AI 圖或貼上的部分往往特別平滑，或噪點質感不同。',
+  metaH:'檔案資料（Metadata）',thItem:'項目',thVal:'內容',thMean:'代表甚麼',
+  aiH:'Claude 視覺檢查',
+  aiP:'請 Claude 細看相片：碎片能否拼回原物、陰影和光源是否一致、有沒有 AI 圖常見的破綻。',
+  aiBtn:'開始檢查',aiNote:'按下後會把縮細至 1024 像素的相片傳送給 Claude 分析。',aiNone:'未檢查。',
+  stepsH:'下一步：比技術更有效的做法',
+  s1:'<strong>要求多角度相片或短片</strong>從三個角度拍攝，或拍一段 10 秒影片轉動碎片。AI 很難即時造出一致的多角度證據。',
+  s2:'<strong>相中放手寫字條</strong>寫上今天日期和訂單編號，與碎片一起拍攝。',
+  s3:'<strong>要求寄回貨品</strong>高價貨品先收回實物再退款，運費可由你預付。',
+  s4:'<strong>要原檔，不要截圖</strong>請客人用電郵傳送原相，WhatsApp 和截圖會刪去 metadata。',
+  s5:'<strong>核對內容憑證</strong>如果顯示有 C2PA，可到 <a href="https://contentcredentials.org/verify">contentcredentials.org/verify</a> 查看來源。',
+  s6:'<strong>以圖搜圖</strong>用 <a href="https://lens.google.com">Google Lens</a> 或 <a href="https://tineye.com">TinEye</a> 搜尋，如果網上早已有同一張圖，就是下載回來的。',
+  s7:'<strong>保留記錄並舉報</strong>確認詐騙可向付款平台提出爭議，並向 Action Fraud 舉報。',
+  sep:'、',
+  iptc_comp:'AI 修改過的相片 (compositeWithTrainedAlgorithmicMedia)',iptc_gen:'AI 生成 (trainedAlgorithmicMedia)',
+  ev_iptc:x=>'檔案標明：'+x,ev_ai:x=>'檔案內含 AI 工具標記：'+x,
+  ev_c2pa:'含 C2PA 內容憑證，請到 contentcredentials.org 核對來源',
+  ev_cam:x=>'相機資料完整：'+x,ev_camNoDate:'有相機型號，但沒有拍攝時間',
+  ev_noCam:'沒有相機資料（AI 圖、截圖或經通訊軟件傳送都會這樣）',
+  ev_edit:x=>'曾用修圖軟件處理：'+x,ev_dims:(w,h)=>`尺寸 ${w}×${h} 是 AI 生成器常用尺寸`,
+  ev_before:'拍攝時間早於貨品寄出日期',ev_after:'拍攝時間在寄出日期之後',
+  ev_clone:'發現疑似複製貼上的區域（相中框 A → B）',ev_noClone:'沒有發現複製貼上的區域',
+  ev_ela:'ELA 圖有局部異常亮點，請查看下方改圖痕跡圖',
+  ev_claude:n=>`Claude 視覺檢查評分 ${n}/100`,
+  ev_wm:w=>`相中有圖庫／網站水印「${w}」，很可能是網上下載的圖片`,
+  ev_render:'Claude 判斷為 3D 渲染圖，不似實拍',ev_shot:'Claude 判斷為截圖，原檔資料已流失',
+  lv_high:'高度可疑',lv_mid:'有疑點，建議索取更多證據',lv_low:'未見明顯疑點（不代表一定真實）',
+  lv_comp:'高度可疑：原相曾被 AI 修改，破損部分可能是加上去的',
+  lv_gen:'高度可疑：檔案標明整張由 AI 生成',
+  m_file:'檔名',m_type:'格式／大小',unknown:'未知',m_dims:'尺寸',m_dimsNote:'AI 常用尺寸',
+  m_cam:'相機',m_camYes:'手機或相機直出的相片通常有',m_camNo:'缺少：可能是 AI 圖、截圖或轉傳',
+  m_lens:'鏡頭',m_time:'拍攝時間',m_timeNote:'可與寄出日期核對',m_gps:'GPS',yes:'有',m_gpsNote:'有 GPS 代表較可能是實拍',
+  m_sw:'軟件',m_swNote:'曾經修圖',m_ai:'AI 標記',none:'未發現',m_aiNote:'未發現不代表不是 AI，標記可被刪除',
+  m_c2pa:'C2PA 憑證',m_c2paNote:'可上網核對來源',
+  heic:'瀏覽器無法顯示此格式（例如 HEIC），只檢查了 metadata',
+  demoCap:'示範圖：由程式繪製的破杯相，刻意把一塊碎片複製到右下角（框 A → B）。換上你自己的相片試試。',
+  rpTitle:'Proofz 相片驗證報告',rpFile:'檔案：',rpScore:'可疑程度：',rpNote:'注意：評分只供參考。',
+  copied:'已複製報告',copyFail:'未能複製，請手動選取',
+  checking:'Claude 正在檢查相片…',aiScore:'AI／改圖可能性',aiDamage:'破損是否合理',aiAsk:'建議索取',aiWm:'水印',
+  rate:'使用太頻繁，請稍後再試。',aiFail:'檢查未能完成，請再試一次。',
+  promptLang:'所有文字欄位用繁體中文。'
+}};
+let lang='en';
+try{const v=localStorage.getItem('proofz-lang');if(v==='zh'||v==='en')lang=v}catch(e){}
+const t=(k,...a)=>{const v=T[lang][k];return typeof v==='function'?v(...a):v};
+
+function applyLang(){
+  document.documentElement.lang=lang==='zh'?'zh-Hant':'en-GB';
+  document.title=t('title');
+  document.querySelectorAll('[data-i]').forEach(el=>{el.textContent=t(el.dataset.i)});
+  document.querySelectorAll('[data-ih]').forEach(el=>{el.innerHTML=t(el.dataset.ih)}); // our own static strings only
+  document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
+  if(S){$('#cap').textContent=S.demo?t('demoCap'):S.file.name;if(!S.bm)draw();metaTable();score();if(S.claude==null)$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`}
+}
+document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('proofz-lang',lang)}catch(e){}applyLang()}));
+
 function draw(){
   const v=$('#view'),x=v.getContext('2d');v.width=S.w;v.height=S.h;
-  if(!S.bm){x.fillStyle='#333';x.fillRect(0,0,S.w,S.h);x.fillStyle='#fff';x.font='20px sans-serif';x.fillText('瀏覽器無法顯示此格式（例如 HEIC），只檢查了 metadata',20,40);return}
+  if(!S.bm){x.fillStyle='#333';x.fillRect(0,0,S.w,S.h);x.fillStyle='#fff';x.font='20px sans-serif';x.fillText(t('heic'),20,40);return}
   x.drawImage(S.bm,0,0,S.w,S.h);
   if(S.cl&&S.cl.found){const lw=Math.max(3,S.w/240);S.cl.boxes.forEach((r,i)=>{const sc=S.w/S.W;x.lineWidth=lw;x.strokeStyle=i?'#e3120b':'#2e6f8e';x.strokeRect(r[0]*sc,r[1]*sc,(r[2]-r[0])*sc,(r[3]-r[1])*sc);x.fillStyle=x.strokeStyle;const fs=Math.max(16,S.w/40);x.font=`bold ${fs}px sans-serif`;x.fillText(i?'B':'A',r[0]*sc+6,r[1]*sc+fs+4)})}
 }
@@ -242,59 +362,59 @@ function draw(){
 function score(){
   if(!S)return;
   const m=S.meta,e=[];let sc=10;
-  const add=(w,lvl,t)=>{sc+=w;e.push({w,lvl,t})};
-  if(m.iptc)add(55,'bad','檔案標明：'+m.iptc);
-  if(m.ai.length)add(m.iptc?10:45,'bad','檔案內含 AI 工具標記：'+m.ai.join('、'));
-  if(m.c2pa)add(0,'info','含 C2PA 內容憑證，請到 contentcredentials.org 核對來源');
+  const add=(w,lvl,txt)=>{sc+=w;e.push({w,lvl,t:txt})};
+  if(m.iptc)add(55,'bad',t('ev_iptc',t(m.iptc==='comp'?'iptc_comp':'iptc_gen')));
+  if(m.ai.length)add(m.iptc?10:45,'bad',t('ev_ai',m.ai.join(t('sep'))));
+  if(m.c2pa)add(0,'info',t('ev_c2pa'));
   const ex=m.exif||{},cam=ex.Make||ex.Model,dto=exDate(ex.DateTimeOriginal||ex.DateTime);
-  if(cam&&dto)add(-15,'ok',`相機資料完整：${[ex.Make,ex.Model].filter(Boolean).join(' ')}`);
-  else if(cam)add(-5,'ok','有相機型號，但沒有拍攝時間');
-  else add(15,'warn','沒有相機資料（AI 圖、截圖或經通訊軟件傳送都會這樣）');
-  if(m.edit)add(10,'warn','曾用修圖軟件處理：'+m.edit);
-  if(GEN_DIMS.includes(S.W+'x'+S.H))add(8,'warn',`尺寸 ${S.W}×${S.H} 是 AI 生成器常用尺寸`);
+  if(cam&&dto)add(-15,'ok',t('ev_cam',[ex.Make,ex.Model].filter(Boolean).join(' ')));
+  else if(cam)add(-5,'ok',t('ev_camNoDate'));
+  else add(15,'warn',t('ev_noCam'));
+  if(m.edit)add(10,'warn',t('ev_edit',m.edit));
+  if(GEN_DIMS.includes(S.W+'x'+S.H))add(8,'warn',t('ev_dims',S.W,S.H));
   const ship=$('#ship').value;
-  if(ship&&dto){const sd=new Date(ship+'T00:00');if(dto<sd)add(30,'bad','拍攝時間早於貨品寄出日期');else add(-5,'ok','拍攝時間在寄出日期之後')}
-  if(S.cl&&S.cl.found)add(25,'bad','發現疑似複製貼上的區域（相中框 A → B）');
-  else if(S.bm)add(0,'ok','沒有發現複製貼上的區域');
-  if(S.el&&S.el.hot)add(8,'warn','ELA 圖有局部異常亮點，請查看下方改圖痕跡圖');
+  if(ship&&dto){const sd=new Date(ship+'T00:00');if(dto<sd)add(30,'bad',t('ev_before'));else add(-5,'ok',t('ev_after'))}
+  if(S.cl&&S.cl.found)add(25,'bad',t('ev_clone'));
+  else if(S.bm)add(0,'ok',t('ev_noClone'));
+  if(S.el&&S.el.hot)add(8,'warn',t('ev_ela'));
   if(S.claude!=null){
     // with no camera metadata to lean on, the visual check carries more weight
     const wt=(cam&&dto)?.4:.8;
-    add(Math.round((S.claude-50)*wt),S.claude>=60?'bad':S.claude>=35?'warn':'ok',`Claude 視覺檢查評分 ${S.claude}/100`);
-    if(S.wm)add(40,'bad',`相中有圖庫／網站水印「${S.wm}」，很可能是網上下載的圖片`);
-    else if(S.src==='render')add(15,'bad','Claude 判斷為 3D 渲染圖，不似實拍');
-    else if(S.src==='screenshot')add(5,'warn','Claude 判斷為截圖，原檔資料已流失');
+    add(Math.round((S.claude-50)*wt),S.claude>=60?'bad':S.claude>=35?'warn':'ok',t('ev_claude',S.claude));
+    if(S.wm)add(40,'bad',t('ev_wm',S.wm));
+    else if(S.src==='render')add(15,'bad',t('ev_render'));
+    else if(S.src==='screenshot')add(5,'warn',t('ev_shot'));
   }
   sc=Math.max(5,Math.min(100,sc));
-  const lvl=sc>=60?['高度可疑','var(--red)']:sc>=30?['有疑點，建議索取更多證據','var(--amb)']:['未見明顯疑點（不代表一定真實）','var(--ok)'];
-  if(m.composite)lvl[0]='高度可疑：原相曾被 AI 修改，破損部分可能是加上去的';
-  else if(m.iptc)lvl[0]='高度可疑：檔案標明整張由 AI 生成';
+  const lvl=sc>=60?[t('lv_high'),'var(--red)']:sc>=30?[t('lv_mid'),'var(--amb)']:[t('lv_low'),'var(--ok)'];
+  if(m.composite)lvl[0]=t('lv_comp');else if(m.iptc)lvl[0]=t('lv_gen');
   $('#num').textContent=sc;$('#bar').style.width=sc+'%';$('#bar').style.background=lvl[1];$('#vt').textContent=lvl[0];
   $('#ev').innerHTML=e.map(i=>`<li><span class="dot ${i.lvl}"></span><span>${esc(i.t)}</span><b>${i.w>0?'+'+i.w:i.w||''}</b></li>`).join('');
   S.sc=sc;S.lv=lvl[0];S.ev=e;
 }
 
 function metaTable(){
-  const m=S.meta,ex=m.exif||{},f=S.file;
-  const rows=[['檔名',f.name,''],['格式／大小',`${f.type||'未知'} · ${(f.size/1024).toFixed(0)} KB`,''],['尺寸',`${S.W} × ${S.H}`,GEN_DIMS.includes(S.W+'x'+S.H)?'AI 常用尺寸':''],
-    ['相機',[ex.Make,ex.Model].filter(Boolean).join(' ')||'—',ex.Make||ex.Model?'手機或相機直出的相片通常有':'缺少：可能是 AI 圖、截圖或轉傳'],['鏡頭',ex.LensModel||'—',''],
-    ['拍攝時間',ex.DateTimeOriginal||ex.DateTime||'—','可與寄出日期核對'],['GPS',ex.GPS?'有':'—','有 GPS 代表較可能是實拍'],['軟件',ex.Software||'—',m.edit?'曾經修圖':''],
-    ['AI 標記',[m.iptc,...m.ai].filter(Boolean).join('；')||'未發現','未發現不代表不是 AI，標記可被刪除'],['C2PA 憑證',m.c2pa?'有':'未發現',m.c2pa?'可上網核對來源':'']];
+  const m=S.meta,ex=m.exif||{},f=S.file,gen=GEN_DIMS.includes(S.W+'x'+S.H);
+  const aiList=[m.iptc?t(m.iptc==='comp'?'iptc_comp':'iptc_gen'):'',...m.ai].filter(Boolean).join(lang==='zh'?'；':'; ');
+  const rows=[[t('m_file'),f.name,''],[t('m_type'),`${f.type||t('unknown')} · ${(f.size/1024).toFixed(0)} KB`,''],[t('m_dims'),`${S.W} × ${S.H}`,gen?t('m_dimsNote'):''],
+    [t('m_cam'),[ex.Make,ex.Model].filter(Boolean).join(' ')||'—',ex.Make||ex.Model?t('m_camYes'):t('m_camNo')],[t('m_lens'),ex.LensModel||'—',''],
+    [t('m_time'),ex.DateTimeOriginal||ex.DateTime||'—',t('m_timeNote')],[t('m_gps'),ex.GPS?t('yes'):'—',t('m_gpsNote')],[t('m_sw'),ex.Software||'—',m.edit?t('m_swNote'):''],
+    [t('m_ai'),aiList||t('none'),t('m_aiNote')],[t('m_c2pa'),m.c2pa?t('yes'):t('none'),m.c2pa?t('m_c2paNote'):'']];
   $('#meta').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 }
 
 async function analyse(file,demo){
-  $('#vt').textContent='分析中…';$('#aiOut').innerHTML='<p class="note">未檢查。</p>';
+  $('#vt').textContent=t('analysing');$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
   const buf=await file.arrayBuffer();
   S={file,meta:parseMeta(buf),claude:null,demo};
   try{S.bm=await createImageBitmap(file)}catch(e){S.bm=null}
   S.W=S.bm?S.bm.width:800;S.H=S.bm?S.bm.height:500;
   const k=Math.min(1,1200/Math.max(S.W,S.H));S.w=Math.round(S.W*k);S.h=Math.round(S.H*k);
-  $('#cap').textContent=demo?'示範圖：由程式繪製的破杯相，刻意把一塊碎片複製到右下角（框 A → B）。換上你自己的相片試試。':file.name;
+  $('#cap').textContent=demo?t('demoCap'):file.name;
   if(S.bm){
     S.cl=clones(S.bm,S.W,S.H);
     S.el=await ela(S.bm,S.w,S.h);
-    const put=(id,c)=>{const t=$(id);t.width=c.width;t.height=c.height;t.getContext('2d').drawImage(c,0,0)};
+    const put=(id,c)=>{const el=$(id);el.width=c.width;el.height=c.height;el.getContext('2d').drawImage(c,0,0)};
     put('#elaC',S.el.c);put('#noiseC',noise(S.bm,S.w,S.h));
   }
   draw();metaTable();score();
@@ -311,7 +431,7 @@ function demoFile(){
   return new Promise(r=>c.toBlob(b=>r(new File([b],'demo-broken-cup.png',{type:'image/png'})),'image/png'));
 }
 
-const toast=t=>{const el=$('#toast');el.textContent=t;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)};
+const toast=msg=>{const el=$('#toast');el.textContent=msg;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),1800)};
 $('#file').addEventListener('change',e=>{const f=e.target.files[0];if(f)analyse(f,false);e.target.value=''});
 const vw=$('#viewer'),dz=$('#drop');
 vw.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')});
@@ -320,8 +440,8 @@ vw.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');co
 $('#ship').addEventListener('change',score);
 $('#copy').addEventListener('click',async()=>{
   if(!S)return;
-  const t=[`Proofz 相片驗證報告`,`檔案：${S.file.name}`,`可疑程度：${S.sc}/100 — ${S.lv}`,...S.ev.map(i=>`- ${i.t}`),`注意：評分只供參考。`,`Proofz v0.1.3 · Billion Studio`].join('\n');
-  try{await navigator.clipboard.writeText(t);toast('已複製報告')}catch(e){toast('未能複製，請手動選取')}
+  const txt=[t('rpTitle'),t('rpFile')+S.file.name,`${t('rpScore')}${S.sc}/100 — ${S.lv}`,...S.ev.map(i=>`- ${i.t}`),t('rpNote'),`Proofz ${VERSION} · Billion Studio · billionstudio.co.uk`].join('\n');
+  try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('copyFail'))}
 });
 
 const aiBtn=$('#aiBtn'),aiOut=$('#aiOut');
@@ -330,22 +450,23 @@ const aiBtn=$('#aiBtn'),aiOut=$('#aiOut');
   if(!sample){$('#aiSec').hidden=true;return}
   aiBtn.addEventListener('click',async()=>{
     if(!S||!S.bm)return;
-    aiBtn.disabled=true;aiOut.innerHTML='<p>Claude 正在檢查相片…</p>';
+    aiBtn.disabled=true;aiOut.innerHTML=`<p>${esc(t('checking'))}</p>`;
     try{
       const k=Math.min(1,1024/Math.max(S.W,S.H)),c=mk(Math.round(S.W*k),Math.round(S.H*k));c.getContext('2d').drawImage(S.bm,0,0,c.width,c.height);
       const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.88));
-      const prompt='你是相片鑑證助手，協助英國小商戶審查客人為申請退款而提交的「商品破損」相片。只根據圖片本身判斷，不要假設。只回覆一個 JSON 物件，不要其他文字：{"ai_score":0到100整數，代表此圖由AI生成或經AI/修圖改動的可能性,"verdict":"一句總結","signs":["具體觀察，最多5項"],"damage":"破損在物理上是否合理：碎片能否拼回原物、裂口、陰影、光源、反光是否一致","ask":"建議向客人索取的補充證據","source":"photo、ai、render（3D 渲染）、stock（圖庫相）或 screenshot 其中一個","watermark":"相中可見的圖庫或網站水印文字（如 dreamstime、shutterstock），沒有則留空"}。全部用繁體中文。沒有把握就如實說明，分數不要誇大。';
+      const prompt='You are a photo forensics assistant helping small UK shops review "damaged item" photos that customers submit with refund requests. Judge only from the image itself; do not assume. Reply with one JSON object and nothing else: {"ai_score":integer 0-100 for how likely the image is AI-generated or AI/photo-edited,"verdict":"one-sentence summary","signs":["specific observations, at most 5"],"damage":"whether the damage is physically plausible: would the pieces fit back into the original object, and are the breaks, shadows, light sources and reflections consistent","ask":"extra evidence to request from the customer","source":"one of photo, ai, render (3D render), stock (stock photo) or screenshot","watermark":"any visible stock or website watermark text (e.g. dreamstime, shutterstock), or empty"}. Keep the keys and the source value in English. '+t('promptLang')+' If unsure, say so; do not inflate the score.';
       const res=await sample(prompt,{images:[blob],modelTier:'default'});
       const j=JSON.parse((res.text.match(/\{[\s\S]*\}/)||['{}'])[0]);
       const n=Math.max(0,Math.min(100,Math.round(+j.ai_score||0)));S.claude=n;S.src=String(j.source||'').toLowerCase();S.wm=String(j.watermark||'').trim().slice(0,40);score();
-      aiOut.innerHTML=`<p><strong>AI／改圖可能性：${n}/100</strong></p><p>${esc(j.verdict||'')}</p>${Array.isArray(j.signs)&&j.signs.length?'<ul>'+j.signs.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':''}<p><strong>破損是否合理：</strong>${esc(j.damage||'—')}</p><p><strong>建議索取：</strong>${esc(j.ask||'—')}</p>${S.wm?`<p><strong>水印：</strong>${esc(S.wm)}</p>`:''}`;
+      aiOut.innerHTML=`<p><strong>${esc(t('aiScore'))}: ${n}/100</strong></p><p>${esc(j.verdict||'')}</p>${Array.isArray(j.signs)&&j.signs.length?'<ul>'+j.signs.map(s=>`<li>${esc(s)}</li>`).join('')+'</ul>':''}<p><strong>${esc(t('aiDamage'))}:</strong> ${esc(j.damage||'—')}</p><p><strong>${esc(t('aiAsk'))}:</strong> ${esc(j.ask||'—')}</p>${S.wm?`<p><strong>${esc(t('aiWm'))}:</strong> ${esc(S.wm)}</p>`:''}`;
     }catch(err){
       if(err&&err.code==='not_granted'){$('#aiSec').hidden=true}
-      else aiOut.innerHTML=`<p>${err&&err.code==='rate_limited'?'使用太頻繁，請稍後再試。':'檢查未能完成，請再試一次。'}</p>`;
+      else aiOut.innerHTML=`<p>${esc(err&&err.code==='rate_limited'?t('rate'):t('aiFail'))}</p>`;
     }finally{aiBtn.disabled=false}
   });
 })();
 
+applyLang();
 demoFile().then(f=>analyse(f,true));
 }
 </script>
