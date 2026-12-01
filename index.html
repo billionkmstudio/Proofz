@@ -161,7 +161,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.3.2</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.3.3</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -260,7 +260,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.3.2';
+const VERSION='v0.3.3';
 
 const T={
 en:{
@@ -297,7 +297,9 @@ en:{
   lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. The checks run in your browser; the photo only leaves your device if you choose the AI visual check.',
   drop:'Drag a photo here, or',pick:'Choose photo',scoreLbl:'/ 100 suspicion',analysing:'Analysing…',
   shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',dlHtml:'Download report',dlPdf:'Save as PDF',
-  rpH:'Photo check report',rpGen:'Generated',rpPhoto:'Photo checked',rpChecks:'Checks',rpPopup:'Please allow pop-ups for this site to save the PDF.',rpPdfTip:'In the print window, choose “Save as PDF” as the printer.',
+  rpH:'Photo check report',rpNoShip:'No dispatch date was given',rpNA:'Not run when this report was made',
+  rpA_ship:'Compare the photo’s capture time with the date you dispatched the item.',rpA_claude:'Run the AI visual check in Proofz for a look at the picture itself.',rpA_model:'Run the free AI model check in Proofz for a second opinion.',
+  m_sha:'File fingerprint (SHA-256)',m_shaNote:'Proves which exact file was checked; any change to the file changes it',rpGen:'Generated',rpPhoto:'Photo checked',rpChecks:'Checks',rpPopup:'Please allow pop-ups for this site to save the PDF.',rpPdfTip:'In the print window, choose “Save as PDF” as the printer.',
   note:'The score is guidance only. Never accuse a customer of fraud on the score alone.',
   mapsH:'Editing trace maps',
   mapsLede:'In a genuine photo, compression error and noise are spread fairly evenly. A patch that glows brighter or has unusually clean edges may have been pasted in or edited.',
@@ -386,7 +388,9 @@ zh:{
   lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。檢查在你的瀏覽器內進行；只有選擇 AI 視覺檢查時，相片才會傳送出去。',
   drop:'拖相片到這裏，或',pick:'選擇相片',scoreLbl:'/ 100 可疑程度',analysing:'分析中…',
   shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',dlHtml:'下載報告',dlPdf:'儲存為 PDF',
-  rpH:'相片驗證報告',rpGen:'產生時間',rpPhoto:'受檢相片',rpChecks:'檢查結果',rpPopup:'請允許此網站的彈出視窗，才能儲存 PDF。',rpPdfTip:'在列印視窗中，把印表機選為「另存為 PDF」。',
+  rpH:'相片驗證報告',rpNoShip:'未提供寄出日期',rpNA:'產生報告時未執行',
+  rpA_ship:'核對相片拍攝時間與貨品寄出日期。',rpA_claude:'在 Proofz 執行 AI 視覺檢查，分析圖片內容。',rpA_model:'在 Proofz 執行免費 AI 模型檢查，作第二意見。',
+  m_sha:'檔案指紋（SHA-256）',m_shaNote:'證明檢查的是哪一個檔案；檔案有任何改動，指紋都會改變',rpGen:'產生時間',rpPhoto:'受檢相片',rpChecks:'檢查結果',rpPopup:'請允許此網站的彈出視窗，才能儲存 PDF。',rpPdfTip:'在列印視窗中，把印表機選為「另存為 PDF」。',
   note:'評分只供參考，不能單憑此判定客人造假。',
   mapsH:'改圖痕跡圖',
   mapsLede:'真實相片的壓縮誤差和噪點通常均勻散佈。如果某一塊特別亮、邊緣特別整齊，代表那裏可能被貼上或修改過。',
@@ -528,7 +532,7 @@ function score(){
   if(!conc.length)A.push('a_none');
   $('#acts').innerHTML=A.map(k=>`<li>${t(k)}</li>`).join(''); // our own static strings only
   const tmp=document.createElement('div');
-  S.sc=sc;S.lv=lvl[0];S.sum=sum;S.C=C;S.ev=conc.map(c=>({t:c.found}));S.acts=A.map(k=>{tmp.innerHTML=t(k);return tmp.textContent});
+  S.sc=sc;S.lv=lvl[0];S.sum=sum;S.C=C;S.A=A;S.ev=conc.map(c=>({t:c.found}));S.acts=A.map(k=>{tmp.innerHTML=t(k);return tmp.textContent});
 }
 
 function metaTable(){
@@ -537,7 +541,7 @@ function metaTable(){
   const rows=[[t('m_file'),f.name,''],[t('m_type'),`${f.type||t('unknown')} · ${(f.size/1024).toFixed(0)} KB`,''],[t('m_dims'),`${S.W} × ${S.H}`,gen?t('m_dimsNote'):''],
     [t('m_cam'),[ex.Make,ex.Model].filter(Boolean).join(' ')||'—',ex.Make||ex.Model?t('m_camYes'):t('m_camNo')],[t('m_lens'),ex.LensModel||'—',''],
     [t('m_time'),ex.DateTimeOriginal||ex.DateTime||'—',t('m_timeNote')],[t('m_gps'),ex.GPS?t('yes'):'—',t('m_gpsNote')],[t('m_sw'),ex.Software||'—',m.edit?t('m_swNote'):''],
-    [t('m_ai'),aiList||t('none'),t('m_aiNote')],[t('m_c2pa'),m.c2pa?t('yes'):t('none'),m.c2pa?t('m_c2paNote'):'']];
+    [t('m_ai'),aiList||t('none'),t('m_aiNote')],[t('m_c2pa'),m.c2pa?t('yes'):t('none'),m.c2pa?t('m_c2paNote'):''],[t('m_sha'),S.sha||'—',t('m_shaNote')]];
   S.rows=rows;
   $('#meta').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 }
@@ -545,7 +549,8 @@ function metaTable(){
 async function analyse(file,demo){
   $('#vt').textContent=t('analysing');$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
   const buf=await file.arrayBuffer();
-  S={file,meta:parseMeta(buf),claude:null,model:null,demo};$('#mOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
+  S={file,meta:parseMeta(buf),claude:null,model:null,demo,sha:''};
+  try{S.sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){}$('#mOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
   try{S.bm=await createImageBitmap(file)}catch(e){S.bm=null}
   S.W=S.bm?S.bm.width:800;S.H=S.bm?S.bm.height:500;
   const k=Math.min(1,1200/Math.max(S.W,S.H));S.w=Math.round(S.W*k);S.h=Math.round(S.H*k);
@@ -584,9 +589,15 @@ function reportHTML(){
   const img=S.bm?c.toDataURL('image/jpeg',.85):'';
   const col={bad:'#c8102e',warn:'#a35f00',ok:'#2f7d4f',na:'#6b7780'};
   const chip=st=>`<span style="background:${col[st]};color:#fff;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap">${esc(t('st_'+st))}</span>`;
-  const checks=(S.C||[]).map(x=>`<tr><td><b>${esc(t('c_'+x.id))}</b></td><td>${chip(x.st)}</td><td>${esc(x.found)}</td></tr>`).join('');
+  const found=x=>x.st==='na'?(x.id==='time'?t('rpNoShip'):x.id==='clone'||x.id==='ela'||x.id==='bg'?x.found:t('rpNA')):x.found;
+  const checks=(S.C||[]).map(x=>`<tr><td><b>${esc(t('c_'+x.id))}</b></td><td>${chip(x.st)}</td><td>${esc(found(x))}</td></tr>`).join('');
   const meta=(S.rows||[]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
-  const tmp=document.createElement('div');const acts=(S.acts||[]).map(a=>`<li>${esc(a)}</li>`).join('');
+  const tmp=document.createElement('div');const RA={a_ship:'rpA_ship',a_claude:'rpA_claude',a_model:'rpA_model'};
+  const acts=(S.A||[]).map(k=>{tmp.innerHTML=t(RA[k]||k);return `<li>${esc(tmp.textContent)}</li>`}).join('');
+  const cap=k=>{tmp.innerHTML=t(k);return esc(tmp.textContent)};
+  const shot=id=>{const v=$(id);if(!S.bm||v.width<20)return '';const k=Math.min(1,600/v.width),c=mk(Math.round(v.width*k),Math.round(v.height*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.8)};
+  const ela=shot('#elaC'),noi=shot('#noiseC');
+  const maps=ela?`<h2>${esc(t('mapsH'))}</h2><div class="maps"><figure><img src="${ela}" alt="ELA"><figcaption>${cap('elaCap')}</figcaption></figure><figure><img src="${noi}" alt="Noise"><figcaption>${cap('noiseCap')}</figcaption></figure></div>`:'';
   const lv=S.sc>=60?col.bad:S.sc>=30?col.warn:col.ok;
   const vis=S.vis?`<h2>${esc(t('aiH'))}</h2><p><b>${esc(t('aiScore'))}: ${S.claude}/100</b></p><p>${esc(S.vis.verdict||'')}</p>${Array.isArray(S.vis.signs)&&S.vis.signs.length?'<ul>'+S.vis.signs.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><b>${esc(t('aiDamage'))}:</b> ${esc(S.vis.damage||'—')}</p><p><b>${esc(t('aiAsk'))}:</b> ${esc(S.vis.ask||'—')}</p>`:'';
   const mod=S.model!=null?`<h2>${esc(t('mH'))}</h2><p><b>${esc(t('mScore'))}: ${S.model}%</b> — ${esc(t(S.model>=80?'mHi':S.model>=50?'mMid':'mLo'))}</p><p class="m">${esc(t('mCaveat'))}</p>`:'';
@@ -596,15 +607,15 @@ function reportHTML(){
 .m{color:#55606a;font-size:13px}.top{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start;margin-top:18px}.top img{width:100%;border:1px solid #cfd8dd}
 .score{font:600 64px/1 Georgia,serif}.bar{height:8px;background:#e3ecf0;margin:8px 0 10px}.bar i{display:block;height:100%}
 table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #cfd8dd;padding:7px 6px;vertical-align:top}tr{break-inside:avoid}
-ol,ul{padding-left:20px}li{margin:3px 0}footer{margin-top:30px;border-top:2px solid #121212;padding-top:10px;text-align:center;color:#55606a;font-size:12px}
-@media(max-width:600px){.top{grid-template-columns:1fr}}@media print{body{padding:0}a{color:inherit}}
+ol,ul{padding-left:20px}li{margin:3px 0}.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px}.maps img{width:100%;background:#000;display:block}figure{margin:0;break-inside:avoid}figcaption{font-size:12px;color:#55606a;margin-top:6px}.sha code{font-size:11px;word-break:break-all}footer{margin-top:30px;border-top:2px solid #121212;padding-top:10px;text-align:center;color:#55606a;font-size:12px}
+@media(max-width:600px){.top,.maps{grid-template-columns:1fr}}@media print{body{padding:0}a{color:inherit}}
 </style></head><body>
 <span class="tab">Proofz</span><h1>${esc(t('rpH'))}</h1>
-<p class="m">${esc(t('rpGen'))}: ${esc(when)} · ${esc(t('rpFile'))}${esc(S.file.name)} · ${S.W} × ${S.H}</p>
+<p class="m">${esc(t('rpGen'))}: ${esc(when)} · ${esc(t('rpFile'))}${esc(S.file.name)} · ${S.W} × ${S.H}</p>${S.sha?`<p class="m sha">${esc(t('m_sha'))}: <code>${esc(S.sha)}</code></p>`:''}
 <div class="top"><div>${img?`<img src="${img}" alt="${esc(t('rpPhoto'))}">`:''}</div>
 <div><div class="score">${S.sc}<span class="m" style="font:14px sans-serif"> / 100</span></div><div class="bar"><i style="width:${S.sc}%;background:${lv}"></i></div><p><b>${esc(S.lv)}</b></p><p>${esc(S.sum||'')}</p>${$('#ship').value?`<p class="m">${esc(t('shipLbl'))}: ${esc($('#ship').value)}</p>`:''}</div></div>
 <h2>${esc(t('rpChecks'))}</h2><table>${checks}</table>
-${mod}${vis}
+${maps}${mod}${vis}
 <h2>${esc(t('actH'))}</h2><ol>${acts}</ol>
 <h2>${esc(t('metaH'))}</h2><table>${meta}</table>
 <p class="m" style="margin-top:22px">${esc(t('note'))}</p>
