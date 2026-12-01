@@ -88,7 +88,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <div class="lang" role="group" aria-label="Language / 語言"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
   </div>
   <h1 data-i="h1">Is this “damaged item” photo genuine?</h1>
-  <p class="lede" data-i="lede">Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. Everything runs in your browser — the photo is never uploaded.</p>
+  <p class="lede" data-i="lede">Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. The checks run in your browser; the photo only leaves your device if you choose the AI visual check.</p>
 </div></header>
 
 <main>
@@ -105,7 +105,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <p class="vt" id="vt">Analysing…</p>
     <label class="f"><span data-i="shipLbl">Dispatch date (optional, to check when the photo was taken)</span><input type="date" id="ship"></label>
     <ul class="ev" id="ev"></ul>
-    <div class="btns"><button id="copy" class="ghost" data-i="copy">Copy report</button><a href="#report" class="more" data-i="more">See the full analysis ↓</a></div>
+    <div class="btns"><button id="copy" class="ghost" data-i="copy">Copy report</button><button id="dlHtml" class="ghost" data-i="dlHtml">Download report</button><button id="dlPdf" class="ghost" data-i="dlPdf">Save as PDF</button><a href="#report" class="more" data-i="more">See the full analysis ↓</a></div>
     <p class="note" data-i="note">The score is guidance only. Never accuse a customer of fraud on the score alone.</p>
   </aside>
 </div></section>
@@ -161,7 +161,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.3.1</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.3.2</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -260,7 +260,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.3.1';
+const VERSION='v0.3.2';
 
 const T={
 en:{
@@ -296,7 +296,8 @@ en:{
   h1:'Is this “damaged item” photo genuine?',
   lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. The checks run in your browser; the photo only leaves your device if you choose the AI visual check.',
   drop:'Drag a photo here, or',pick:'Choose photo',scoreLbl:'/ 100 suspicion',analysing:'Analysing…',
-  shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',
+  shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',dlHtml:'Download report',dlPdf:'Save as PDF',
+  rpH:'Photo check report',rpGen:'Generated',rpPhoto:'Photo checked',rpChecks:'Checks',rpPopup:'Please allow pop-ups for this site to save the PDF.',rpPdfTip:'In the print window, choose “Save as PDF” as the printer.',
   note:'The score is guidance only. Never accuse a customer of fraud on the score alone.',
   mapsH:'Editing trace maps',
   mapsLede:'In a genuine photo, compression error and noise are spread fairly evenly. A patch that glows brighter or has unusually clean edges may have been pasted in or edited.',
@@ -384,7 +385,8 @@ zh:{
   h1:'客人交來的「破損相」，信得過嗎？',
   lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。檢查在你的瀏覽器內進行；只有選擇 AI 視覺檢查時，相片才會傳送出去。',
   drop:'拖相片到這裏，或',pick:'選擇相片',scoreLbl:'/ 100 可疑程度',analysing:'分析中…',
-  shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',
+  shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',dlHtml:'下載報告',dlPdf:'儲存為 PDF',
+  rpH:'相片驗證報告',rpGen:'產生時間',rpPhoto:'受檢相片',rpChecks:'檢查結果',rpPopup:'請允許此網站的彈出視窗，才能儲存 PDF。',rpPdfTip:'在列印視窗中，把印表機選為「另存為 PDF」。',
   note:'評分只供參考，不能單憑此判定客人造假。',
   mapsH:'改圖痕跡圖',
   mapsLede:'真實相片的壓縮誤差和噪點通常均勻散佈。如果某一塊特別亮、邊緣特別整齊，代表那裏可能被貼上或修改過。',
@@ -495,7 +497,9 @@ function score(){
   else chk('model','na',t(S.bm?'f_modelRun':'f_noImg'));
   if(S.claude!=null){
     // with no camera metadata to lean on, the visual check carries more weight
-    let w=Math.round((S.claude-50)*((cam&&dto)?.4:.8));const f=[t('ev_claude',S.claude)];
+    let w=Math.round((S.claude-50)*((cam&&dto)?.4:.8));
+    if((S.wm||['stock','render','screenshot'].includes(S.src))&&w<0)w=0; // "not AI" does not mean "customer's own photo"
+    const f=[t('ev_claude',S.claude)];
     if(S.wm){w+=40;f.push(t('ev_wm',S.wm))}else if(S.src==='render'){w+=15;f.push(t('ev_render'))}else if(S.src==='screenshot'){w+=5;f.push(t('ev_shot'))}
     chk('claude',S.claude>=60||S.wm?'bad':S.claude>=35?'warn':'ok',f.join(' · '),w);
   }else chk('claude','na',t(vision?'f_claudeRun':'f_claudeNA'));
@@ -524,7 +528,7 @@ function score(){
   if(!conc.length)A.push('a_none');
   $('#acts').innerHTML=A.map(k=>`<li>${t(k)}</li>`).join(''); // our own static strings only
   const tmp=document.createElement('div');
-  S.sc=sc;S.lv=lvl[0];S.sum=sum;S.ev=conc.map(c=>({t:c.found}));S.acts=A.map(k=>{tmp.innerHTML=t(k);return tmp.textContent});
+  S.sc=sc;S.lv=lvl[0];S.sum=sum;S.C=C;S.ev=conc.map(c=>({t:c.found}));S.acts=A.map(k=>{tmp.innerHTML=t(k);return tmp.textContent});
 }
 
 function metaTable(){
@@ -534,6 +538,7 @@ function metaTable(){
     [t('m_cam'),[ex.Make,ex.Model].filter(Boolean).join(' ')||'—',ex.Make||ex.Model?t('m_camYes'):t('m_camNo')],[t('m_lens'),ex.LensModel||'—',''],
     [t('m_time'),ex.DateTimeOriginal||ex.DateTime||'—',t('m_timeNote')],[t('m_gps'),ex.GPS?t('yes'):'—',t('m_gpsNote')],[t('m_sw'),ex.Software||'—',m.edit?t('m_swNote'):''],
     [t('m_ai'),aiList||t('none'),t('m_aiNote')],[t('m_c2pa'),m.c2pa?t('yes'):t('none'),m.c2pa?t('m_c2paNote'):'']];
+  S.rows=rows;
   $('#meta').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 }
 
@@ -572,6 +577,56 @@ vw.addEventListener('dragover',e=>{e.preventDefault();dz.classList.add('over')})
 vw.addEventListener('dragleave',()=>dz.classList.remove('over'));
 vw.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&/^image\/|\.hei[cf]$/i.test(f.type||f.name))analyse(f,false)});
 $('#ship').addEventListener('change',score);
+// ---------- Downloadable report (HTML file, or print to PDF) ----------
+function reportHTML(){
+  const now=new Date(),when=now.toLocaleString(lang==='zh'?'zh-HK':'en-GB',{dateStyle:'long',timeStyle:'short'});
+  const v=$('#view'),k=Math.min(1,900/v.width),c=mk(Math.round(v.width*k),Math.round(v.height*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+  const img=S.bm?c.toDataURL('image/jpeg',.85):'';
+  const col={bad:'#c8102e',warn:'#a35f00',ok:'#2f7d4f',na:'#6b7780'};
+  const chip=st=>`<span style="background:${col[st]};color:#fff;padding:2px 8px;font-size:12px;font-weight:600;white-space:nowrap">${esc(t('st_'+st))}</span>`;
+  const checks=(S.C||[]).map(x=>`<tr><td><b>${esc(t('c_'+x.id))}</b></td><td>${chip(x.st)}</td><td>${esc(x.found)}</td></tr>`).join('');
+  const meta=(S.rows||[]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join('');
+  const tmp=document.createElement('div');const acts=(S.acts||[]).map(a=>`<li>${esc(a)}</li>`).join('');
+  const lv=S.sc>=60?col.bad:S.sc>=30?col.warn:col.ok;
+  const vis=S.vis?`<h2>${esc(t('aiH'))}</h2><p><b>${esc(t('aiScore'))}: ${S.claude}/100</b></p><p>${esc(S.vis.verdict||'')}</p>${Array.isArray(S.vis.signs)&&S.vis.signs.length?'<ul>'+S.vis.signs.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><b>${esc(t('aiDamage'))}:</b> ${esc(S.vis.damage||'—')}</p><p><b>${esc(t('aiAsk'))}:</b> ${esc(S.vis.ask||'—')}</p>`:'';
+  const mod=S.model!=null?`<h2>${esc(t('mH'))}</h2><p><b>${esc(t('mScore'))}: ${S.model}%</b> — ${esc(t(S.model>=80?'mHi':S.model>=50?'mMid':'mLo'))}</p><p class="m">${esc(t('mCaveat'))}</p>`:'';
+  return `<!DOCTYPE html><html lang="${lang==='zh'?'zh-Hant':'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proofz – ${esc(t('rpH'))} – ${esc(S.file.name)}</title><style>
+@page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0 auto;max-width:860px;padding:28px 20px;font:14px/1.55 -apple-system,"Segoe UI",Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#121212;background:#fff}
+.tab{display:inline-block;background:#e3120b;color:#fff;font-weight:700;padding:3px 10px}h1{font:600 28px/1.15 Georgia,"Noto Serif TC",serif;margin:10px 0 4px}h2{font:600 18px/1.2 Georgia,"Noto Serif TC",serif;margin:26px 0 8px;break-after:avoid}
+.m{color:#55606a;font-size:13px}.top{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start;margin-top:18px}.top img{width:100%;border:1px solid #cfd8dd}
+.score{font:600 64px/1 Georgia,serif}.bar{height:8px;background:#e3ecf0;margin:8px 0 10px}.bar i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #cfd8dd;padding:7px 6px;vertical-align:top}tr{break-inside:avoid}
+ol,ul{padding-left:20px}li{margin:3px 0}footer{margin-top:30px;border-top:2px solid #121212;padding-top:10px;text-align:center;color:#55606a;font-size:12px}
+@media(max-width:600px){.top{grid-template-columns:1fr}}@media print{body{padding:0}a{color:inherit}}
+</style></head><body>
+<span class="tab">Proofz</span><h1>${esc(t('rpH'))}</h1>
+<p class="m">${esc(t('rpGen'))}: ${esc(when)} · ${esc(t('rpFile'))}${esc(S.file.name)} · ${S.W} × ${S.H}</p>
+<div class="top"><div>${img?`<img src="${img}" alt="${esc(t('rpPhoto'))}">`:''}</div>
+<div><div class="score">${S.sc}<span class="m" style="font:14px sans-serif"> / 100</span></div><div class="bar"><i style="width:${S.sc}%;background:${lv}"></i></div><p><b>${esc(S.lv)}</b></p><p>${esc(S.sum||'')}</p>${$('#ship').value?`<p class="m">${esc(t('shipLbl'))}: ${esc($('#ship').value)}</p>`:''}</div></div>
+<h2>${esc(t('rpChecks'))}</h2><table>${checks}</table>
+${mod}${vis}
+<h2>${esc(t('actH'))}</h2><ol>${acts}</ol>
+<h2>${esc(t('metaH'))}</h2><table>${meta}</table>
+<p class="m" style="margin-top:22px">${esc(t('note'))}</p>
+<footer>© ${now.getFullYear()} Billion Studio · billionstudio.co.uk · Proofz ${VERSION} · info@billionstudio.app</footer>
+</body></html>`;
+}
+$('#dlHtml').addEventListener('click',()=>{
+  if(!S)return;
+  const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`proofz-report-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.html`;
+  const url=URL.createObjectURL(new Blob([reportHTML()],{type:'text/html'})),a=document.createElement('a');
+  a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+});
+$('#dlPdf').addEventListener('click',()=>{
+  if(!S)return;
+  const w=window.open('','_blank');
+  if(!w){toast(t('rpPopup'));return}
+  w.document.open();w.document.write(reportHTML());w.document.close();
+  toast(t('rpPdfTip'));
+  setTimeout(()=>{try{w.focus();w.print()}catch(e){}},600);
+});
+if(window.claude){$('#dlHtml').hidden=true;$('#dlPdf').hidden=true} // downloads and print are blocked inside a Claude artifact
+
 $('#copy').addEventListener('click',async()=>{
   if(!S)return;
   const txt=[t('rpTitle'),t('rpFile')+S.file.name,`${t('rpScore')}${S.sc}/100 — ${S.lv}`,'',S.sum,...S.ev.map(i=>`- ${i.t}`),'',t('actH')+':',...S.acts.map((a,i)=>`${i+1}. ${a}`),'',t('rpNote'),`Proofz ${VERSION} · Billion Studio · billionstudio.co.uk`].join('\n');
@@ -584,6 +639,7 @@ let vision=null,sampleFn=null;
 const toB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
 const shrink=(max,q)=>{const k=Math.min(1,max/Math.max(S.W,S.H)),c=mk(Math.round(S.W*k),Math.round(S.H*k));c.getContext('2d').drawImage(S.bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))};
 function renderVision(j){
+  S.vis=j;
   const n=Math.max(0,Math.min(100,Math.round(+j.ai_score||0)));S.claude=n;S.src=String(j.source||'').toLowerCase();S.wm=String(j.watermark||'').trim().slice(0,40);score();
   aiOut.innerHTML=`<p><strong>${esc(t('aiScore'))}: ${n}/100</strong></p><p>${esc(j.verdict||'')}</p>${Array.isArray(j.signs)&&j.signs.length?'<ul>'+j.signs.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><strong>${esc(t('aiDamage'))}:</strong> ${esc(j.damage||'—')}</p><p><strong>${esc(t('aiAsk'))}:</strong> ${esc(j.ask||'—')}</p>${S.wm?`<p><strong>${esc(t('aiWm'))}:</strong> ${esc(S.wm)}</p>`:''}`;
 }
@@ -610,6 +666,7 @@ aiBtn.addEventListener('click',async()=>{
       renderVision(j.result);
     }
   }catch(err){
+    console.error(err);
     if(err&&err.code==='not_granted'){setVision(false)}
     else aiOut.innerHTML=`<p>${esc(err&&err.code==='rate_limited'?t('rate'):t('aiFail'))}</p>`;
   }finally{aiBtn.disabled=false}
