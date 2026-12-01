@@ -134,13 +134,14 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.2.0</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.2.1</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
 {
 const AI_MARKS=[[/midjourney/i,'Midjourney'],[/DALL[·\-· ]?E/i,'DALL·E'],[/OpenAI|ChatGPT/,'OpenAI / ChatGPT'],[/Stable ?Diffusion/i,'Stable Diffusion'],[/ComfyUI/i,'ComfyUI'],[/Negative prompt:/i,'SD WebUI parameters'],[/Adobe Firefly/i,'Adobe Firefly'],[/Imagen|Gemini|Google AI/,'Google Gemini / Imagen'],[/\bFLUX\b/,'FLUX'],[/Leonardo\.?Ai/i,'Leonardo.Ai'],[/Ideogram/i,'Ideogram'],[/NovelAI/i,'NovelAI'],[/\bGrok\b/,'Grok'],[/Meta AI|Meta Media Foundation/,'Meta AI'],[/Galaxy AI|Generative Edit/,'Samsung Galaxy AI'],[/Image Playground|Clean ?Up/,'Apple Image Playground / Clean Up'],[/Microsoft Designer|Bing Image Creator/i,'Microsoft Designer'],[/Generative Fill/i,'Photoshop Generative Fill'],[/Magic Editor|Magic Eraser/i,'Google Magic Editor']];
 const EDIT_RX=/Photoshop|GIMP|Snapseed|Picsart|Lightroom|Canva|Facetune|Meitu|Pixelmator|Affinity|Fotor|PhotoDirector/i;
+const STOCK=[[/^\d+_F_\d+_/,'Adobe Stock'],[/Adobe ?Stock/i,'Adobe Stock'],[/shutterstock/i,'Shutterstock'],[/^iStock-\d+|iStockphoto/i,'iStock'],[/Getty ?Images/i,'Getty Images'],[/dreamstime/i,'Dreamstime'],[/depositphotos/i,'Depositphotos'],[/123RF/i,'123RF'],[/alamy/i,'Alamy'],[/freepik/i,'Freepik'],[/unsplash/i,'Unsplash'],[/pexels/i,'Pexels']];
 const GEN_DIMS=['1024x1024','1024x1536','1536x1024','1792x1024','1024x1792','512x512','768x768','896x1152','1152x896','832x1216','1216x832','2048x2048','1344x768','768x1344'];
 const T0={0x010F:'Make',0x0110:'Model',0x0131:'Software',0x0132:'DateTime',0x8769:'ExifIFD',0x8825:'GPS'};
 const T1={0x9003:'DateTimeOriginal',0xA434:'LensModel'};
@@ -166,6 +167,7 @@ function parseMeta(buf){
   else if(/trainedAlgorithmicMedia/i.test(str))m.iptc='gen';
   for(const[re,n]of AI_MARKS)if(re.test(str))m.ai.push(n);
   m.c2pa=/c2pa|jumb|caBX/.test(str);
+  m.stockData=(STOCK.slice(1).find(([re])=>re.test(str.slice(0,300000)))||[])[1]||null;
   const ct=(str.match(/CreatorTool[=>"']+([^"'<]{1,80})/)||[])[1]||'';const sw=((m.exif&&m.exif.Software)||'')+' '+ct;const em=sw.match(EDIT_RX);if(em)m.edit=em[0]; // only tool fields: 'Photoshop 3.0' APP13 headers appear in many plain JPEGs
   return m;
 }
@@ -231,7 +233,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.2.0';
+const VERSION='v0.2.1';
 
 const T={
 en:{
@@ -261,6 +263,7 @@ en:{
   iptc_comp:'AI-edited photo (compositeWithTrainedAlgorithmicMedia)',iptc_gen:'AI-generated (trainedAlgorithmicMedia)',
   ev_iptc:x=>'File is labelled: '+x,ev_ai:x=>'AI tool markers in the file: '+x,
   ev_c2pa:'Contains C2PA Content Credentials — check the source at contentcredentials.org',
+  ev_stock:x=>`File name or file data matches a stock photo site (${x}) — very likely downloaded, not taken by the customer`,
   ev_cam:x=>'Full camera data: '+x,ev_camNoDate:'Camera model present, but no capture time',
   ev_noCam:'No camera data (AI images, screenshots and photos sent via messaging apps all look like this)',
   ev_edit:x=>'Processed with editing software: '+x,ev_dims:(w,h)=>`${w}×${h} is a common AI generator size`,
@@ -313,6 +316,7 @@ zh:{
   iptc_comp:'AI 修改過的相片 (compositeWithTrainedAlgorithmicMedia)',iptc_gen:'AI 生成 (trainedAlgorithmicMedia)',
   ev_iptc:x=>'檔案標明：'+x,ev_ai:x=>'檔案內含 AI 工具標記：'+x,
   ev_c2pa:'含 C2PA 內容憑證，請到 contentcredentials.org 核對來源',
+  ev_stock:x=>`檔名或檔案資料符合圖庫網站格式（${x}），很可能是下載回來，不是客人自己拍的`,
   ev_cam:x=>'相機資料完整：'+x,ev_camNoDate:'有相機型號，但沒有拍攝時間',
   ev_noCam:'沒有相機資料（AI 圖、截圖或經通訊軟件傳送都會這樣）',
   ev_edit:x=>'曾用修圖軟件處理：'+x,ev_dims:(w,h)=>`尺寸 ${w}×${h} 是 AI 生成器常用尺寸`,
@@ -366,6 +370,8 @@ function score(){
   if(m.iptc)add(55,'bad',t('ev_iptc',t(m.iptc==='comp'?'iptc_comp':'iptc_gen')));
   if(m.ai.length)add(m.iptc?10:45,'bad',t('ev_ai',m.ai.join(t('sep'))));
   if(m.c2pa)add(0,'info',t('ev_c2pa'));
+  const stock=(STOCK.find(([re])=>re.test(S.file.name))||[])[1]||m.stockData;
+  if(stock)add(40,'bad',t('ev_stock',stock));
   const ex=m.exif||{},cam=ex.Make||ex.Model,dto=exDate(ex.DateTimeOriginal||ex.DateTime);
   if(cam&&dto)add(-15,'ok',t('ev_cam',[ex.Make,ex.Model].filter(Boolean).join(' ')));
   else if(cam)add(-5,'ok',t('ev_camNoDate'));
