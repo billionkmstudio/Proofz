@@ -64,7 +64,8 @@ button:disabled{opacity:.5;cursor:wait}
 .ev b{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
 .dot{width:10px;height:10px;border-radius:50%;display:inline-block;transform:translateY(1px)}
 .bad{background:var(--red)}.warn{background:var(--amb)}.ok{background:var(--ok)}.info{background:var(--slate)}
-.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btns{display:flex;flex-wrap:wrap;gap:10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.fd{border:2px solid var(--ink);padding:14px 16px;margin:16px 0 4px}.fd h3{font:600 17px/1.3 Inter,"Noto Sans TC",sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.fd h3 span{color:var(--red)}.fd p{margin:0 0 10px;font-size:14px;color:var(--mute)}.fd form{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.fd input{flex:1 1 200px;font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}.fd .soon{color:var(--ink)}.fd .msg{margin:8px 0 0;font-size:14px;color:var(--ink)}.fd form[hidden]{display:none}#fdBox{margin-top:14px}
 .maps .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:16px}
 figure{margin:0}figure canvas{width:100%;height:auto;display:block;background:#000;min-height:160px}
 figcaption{font-size:15px;color:var(--mute);margin-top:8px}figcaption strong{color:var(--ink)}
@@ -123,6 +124,17 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <label class="f"><span data-i="shipLbl">Dispatch date (optional, to check when the photo was taken)</span><input type="date" id="ship"></label>
     <ul class="ev" id="ev"></ul>
     <div class="btns"><button id="copy" class="ghost" data-i="copy">Copy report</button><button id="dlHtml" class="ghost" data-i="dlHtml">Download report</button><button id="dlPdf" class="ghost" data-i="dlPdf">Save as PDF</button><a href="#report" class="more" data-i="more">See the full analysis ↓</a></div>
+    <div class="fd" id="fd">
+      <h3><b data-i="fdT">Dispute evidence pack</b><span>£1.99</span></h3>
+      <p data-i="fdP">A ready-to-submit PDF for PayPal, eBay, Etsy or card disputes: file fingerprint, time-stamped results, the AI analysis and suggested wording.</p>
+      <button type="button" id="fdBtn" data-i="fdBtn">Get evidence pack</button>
+      <div id="fdBox" hidden>
+        <p class="soon" data-i="fdSoon">This isn’t available yet — we’re checking whether sellers want it before we build it. Leave your email and we’ll tell you when it’s ready.</p>
+        <form id="fdForm" novalidate><label class="sr" for="fdEmail" data-i="fdEmailL">Email address</label><input type="email" id="fdEmail" autocomplete="email" placeholder="you@shop.co.uk" required><button type="submit" data-i="fdSend">Notify me</button></form>
+        <p class="note" data-ih="fdPriv"></p>
+        <p class="msg" id="fdMsg" aria-live="polite" aria-atomic="true"></p>
+      </div>
+    </div>
     <p class="note" data-i="note">The score is guidance only. Never accuse a customer of fraud on the score alone.</p>
   </aside>
 </div></section>
@@ -155,6 +167,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <p data-i="mP">An open-source detector, trained to tell AI images from real photos, runs on your own device. Nothing is uploaded.</p>
     <button id="mBtn" data-i="mBtn">Run model check</button>
     <p class="note" data-i="mNote">The first run downloads the model (about 200 MB); after that it is cached. Works best on a computer.</p>
+    <p class="note" data-ih="mCredit"></p>
     <div class="prog" id="mProg" hidden><i></i></div>
   </div>
   <div id="mOut" class="out"><p class="note" data-i="aiNone">Not checked yet.</p></div>
@@ -179,7 +192,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.4.2</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span><span><a href="/privacy" data-i="fPriv">Privacy</a> · <a href="/terms" data-i="fTerms">Terms</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.4.4</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span><span><a href="/privacy" data-i="fPriv">Privacy</a> · <a href="/terms" data-i="fTerms">Terms</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -278,7 +291,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.4.2';
+const VERSION='v0.4.4';
 
 const T={
 en:{
@@ -314,7 +327,7 @@ en:{
   h1:'Is this “damaged item” photo genuine?',
   lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. The checks run in your browser; the photo only leaves your device if you choose the AI visual check.',
   drop:'Drag a photo here, or',pick:'Choose photo',scoreLbl:'/ 100 suspicion',analysing:'Analysing…',
-  shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',dlHtml:'Download report',dlPdf:'Save as PDF',
+  shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',dlHtml:'Download report',dlPdf:'Save as PDF',fdT:'Dispute evidence pack',fdP:'A ready-to-submit PDF for PayPal, eBay, Etsy or card disputes: file fingerprint, time-stamped results, the AI analysis and suggested wording.',fdBtn:'Get evidence pack',fdSoon:'This isn’t available yet — we’re checking whether sellers want it before we build it. Leave your email and we’ll tell you when it’s ready.',fdEmailL:'Email address',fdSend:'Notify me',fdPriv:'We’ll only email you about this. See our <a href="/privacy">Privacy Policy</a>.',fdOk:'Thanks — you’re on the list.',fdBad:'Please enter a valid email address.',fdErr:'Something went wrong — please try again.',
   rpH:'Photo check report',rpNoShip:'No dispatch date was given',rpNA:'Not run when this report was made',
   rpA_ship:'Compare the photo’s capture time with the date you dispatched the item.',rpA_claude:'Run the AI visual check in Proofz for a look at the picture itself.',rpA_model:'Run the free AI model check in Proofz for a second opinion.',
   m_sha:'File fingerprint (SHA-256)',m_shaNote:'Proves which exact file was checked; any change to the file changes it',rpGen:'Generated',rpPhoto:'Photo checked',rpChecks:'Checks',rpPopup:'Please allow pop-ups for this site to save the PDF.',rpPdfTip:'In the print window, choose “Save as PDF” as the printer.',
@@ -328,7 +341,7 @@ en:{
   aiP:'An AI model looks at the picture itself: would the pieces fit back together, are the shadows and lighting consistent, is there a watermark, and are there typical signs of an AI image?',
   aiNoteClaude:'This sends a copy resized to 1024 px to Claude for analysis.',aiNoteGemini:'This sends a copy resized to 1024 px to Google Gemini for analysis. Proofz does not store it.',
   mH:'Free AI model check',mP:'An open-source detector, trained to tell AI images from real photos, runs on your own device. Nothing is uploaded.',mBtn:'Run model check',
-  mNote:'The first run downloads the model (about 200 MB); after that it is cached. Works best on a computer.',mLoading:p=>`Downloading the model… ${p}%`,mPrep:'Starting the model…',mRun:'Analysing the image…',
+  mNote:'The first run downloads the model (about 200 MB); after that it is cached. Works best on a computer.',mCredit:'Model: <a href="https://huggingface.co/haywoodsloan/ai-image-detector-deploy" rel="noopener">ai-image-detector-deploy</a> by Sloan Haywood, ONNX version by <a href="https://huggingface.co/SoldadoXara/ai-image-detector-deploy-ONNX" rel="noopener">SoldadoXara</a> · Apache 2.0',mLoading:p=>`Downloading the model… ${p}%`,mPrep:'Starting the model…',mRun:'Analysing the image…',
   mScore:'AI-generated likelihood',mHi:'The model is fairly confident this image is AI-generated.',mMid:'Mixed signal: the model leans towards AI.',mLo:'The model leans towards a real photo.',
   mCaveat:'It can miss real photos with only the damage edited in, and images from very new generators.',mFail:'The model could not load or run on this device. Try a computer with a recent Chrome or Edge.',
   c_model:'Open-source AI model',w_model:'A detector trained on large sets of real and AI images. Useful when the file has no labels, but newer generators can fool it.',
@@ -405,7 +418,7 @@ zh:{
   h1:'客人交來的「破損相」，信得過嗎？',
   lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。檢查在你的瀏覽器內進行；只有選擇 AI 視覺檢查時，相片才會傳送出去。',
   drop:'拖相片到這裏，或',pick:'選擇相片',scoreLbl:'/ 100 可疑程度',analysing:'分析中…',
-  shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',dlHtml:'下載報告',dlPdf:'儲存為 PDF',
+  shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',dlHtml:'下載報告',dlPdf:'儲存為 PDF',fdT:'爭議證據包',fdP:'可直接提交給 PayPal、eBay、Etsy 或信用卡爭議的 PDF：檔案指紋、附時間的檢查結果、AI 分析及建議回覆字句。',fdBtn:'取得證據包',fdSoon:'此功能尚未推出——我們想先確認賣家是否需要。留下電郵，推出時通知你。',fdEmailL:'電郵地址',fdSend:'通知我',fdPriv:'我們只會就此功能聯絡你。詳見<a href="/privacy">私隱政策</a>。',fdOk:'多謝，已登記。',fdBad:'請輸入有效的電郵地址。',fdErr:'出現問題，請再試一次。',
   rpH:'相片驗證報告',rpNoShip:'未提供寄出日期',rpNA:'產生報告時未執行',
   rpA_ship:'核對相片拍攝時間與貨品寄出日期。',rpA_claude:'在 Proofz 執行 AI 視覺檢查，分析圖片內容。',rpA_model:'在 Proofz 執行免費 AI 模型檢查，作第二意見。',
   m_sha:'檔案指紋（SHA-256）',m_shaNote:'證明檢查的是哪一個檔案；檔案有任何改動，指紋都會改變',rpGen:'產生時間',rpPhoto:'受檢相片',rpChecks:'檢查結果',rpPopup:'請允許此網站的彈出視窗，才能儲存 PDF。',rpPdfTip:'在列印視窗中，把印表機選為「另存為 PDF」。',
@@ -419,7 +432,7 @@ zh:{
   aiP:'由 AI 細看相片內容：碎片能否拼回原物、陰影和光源是否一致、有沒有水印、有沒有 AI 圖常見的破綻。',
   aiNoteClaude:'按下後會把縮細至 1024 像素的相片傳送給 Claude 分析。',aiNoteGemini:'按下後會把縮細至 1024 像素的相片傳送給 Google Gemini 分析，Proofz 不會儲存。',
   mH:'免費 AI 模型檢查',mP:'開源偵測模型在你自己的裝置上運行，分辨 AI 圖和真實相片，不會上傳任何資料。',mBtn:'開始模型檢查',
-  mNote:'第一次使用要下載模型（約 200 MB），之後會快取。建議用電腦。',mLoading:p=>`下載模型中… ${p}%`,mPrep:'啟動模型中…',mRun:'分析圖片中…',
+  mNote:'第一次使用要下載模型（約 200 MB），之後會快取。建議用電腦。',mCredit:'模型：<a href="https://huggingface.co/haywoodsloan/ai-image-detector-deploy" rel="noopener">ai-image-detector-deploy</a>，作者 Sloan Haywood；ONNX 版本由 <a href="https://huggingface.co/SoldadoXara/ai-image-detector-deploy-ONNX" rel="noopener">SoldadoXara</a> 轉換 · Apache 2.0',mLoading:p=>`下載模型中… ${p}%`,mPrep:'啟動模型中…',mRun:'分析圖片中…',
   mScore:'AI 生成可能性',mHi:'模型頗肯定這是 AI 生成的圖片。',mMid:'訊號不一：模型偏向判斷為 AI。',mLo:'模型偏向判斷為真實相片。',
   mCaveat:'如果只是在真相上用 AI 加上破損，或用最新的生成器，模型可能會看漏。',mFail:'此裝置未能載入或執行模型，請用較新版本 Chrome 或 Edge 的電腦再試。',
   c_model:'開源 AI 模型',w_model:'以大量真實和 AI 圖片訓練的偵測模型。檔案沒有標記時有用，但較新的生成器可能騙過它。',
@@ -475,6 +488,7 @@ function applyLang(){
   document.querySelectorAll('.lang button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===lang)));
   if(S){$('#cap').textContent=S.demo?t('demoCap'):S.file.name;if(!S.bm)draw();metaTable();score();if(S.claude==null)$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;renderModel()}
   if(vision)$('#aiNote').textContent=t(vision==='claude'?'aiNoteClaude':'aiNoteGemini');
+  const fm=$('#fdMsg');if(fm&&fm.dataset.k)fm.textContent=t(fm.dataset.k);
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('proofz-lang',lang)}catch(e){}applyLang()}));
 
@@ -568,6 +582,8 @@ async function analyse(file,demo){
   $('#vt').textContent=t('analysing');$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
   const buf=await file.arrayBuffer();
   S={file,meta:parseMeta(buf),claude:null,model:null,demo,sha:''};
+  if(!demo)track('view').catch(()=>{});
+  if(!$('#fdForm').hidden){$('#fdBox').hidden=true;$('#fdMsg').textContent='';$('#fdMsg').dataset.k=''} // count one click per photo, unless already signed up
   try{S.sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){}$('#mOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
   try{S.bm=await createImageBitmap(file)}catch(e){S.bm=null}
   S.W=S.bm?S.bm.width:800;S.H=S.bm?S.bm.height:500;
@@ -662,6 +678,21 @@ $('#copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('copyFail'))}
 });
 
+// ---------- Fake-door test: paid dispute evidence pack (not built yet) ----------
+const track=(event,extra={})=>{try{return fetch('/api/interest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event,demo:!!(S&&S.demo),lang,...extra}),keepalive:true})}catch(e){return Promise.reject(e)}};
+$('#fdBtn').addEventListener('click',()=>{const box=$('#fdBox'),first=box.hidden;box.hidden=false;if(first){track('click').catch(()=>{});$('#fdEmail').focus()}});
+const setMsg=k=>{const m=$('#fdMsg');m.dataset.k=k||'';m.textContent=k?t(k):''};
+$('#fdEmail').addEventListener('input',()=>setMsg(''));
+$('#fdForm').addEventListener('submit',async e=>{
+  e.preventDefault();const em=$('#fdEmail').value.trim(),msg=$('#fdMsg');
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){setMsg('fdBad');$('#fdEmail').focus();return}
+  const btn=e.submitter||$('#fdForm button');btn.disabled=true;
+  try{const r=await track('signup',{email:em});const j=await r.json().catch(()=>({}));
+    if(j.error==='bad_email'){setMsg('fdBad');return}
+    if(!r.ok)throw 0;setMsg('fdOk');$('#fdForm').hidden=true}
+  catch(err){setMsg('fdErr')}finally{btn.disabled=false}
+});
+
 // ---------- AI visual check: Claude inside a Claude artifact, otherwise Gemini through /api/check ----------
 const aiBtn=$('#aiBtn'),aiOut=$('#aiOut');
 let vision=null,sampleFn=null,tsKey=null,tsId=null,tsWait=null;
@@ -722,7 +753,9 @@ const mBtn=$('#mBtn'),mOut=$('#mOut'),mProg=$('#mProg');let clf=null;
 if(window.claude)$('#modelSec').hidden=true; // a Claude artifact cannot download the model (content security policy)
 // Transformers.js does not support the swinv2 architecture, so the ONNX model runs directly on ONNX Runtime Web.
 const ORT_V='1.31.1',ORT=`https://cdn.jsdelivr.net/npm/onnxruntime-web@${ORT_V}/dist/`;
-const MODEL_URL='https://huggingface.co/SoldadoXara/ai-image-detector-deploy-ONNX/resolve/main/onnx/model_uint8.onnx';
+// Mirror of SoldadoXara/ai-image-detector-deploy-ONNX (from haywoodsloan/ai-image-detector-deploy, Apache-2.0), kept in our own account.
+const MODEL_URL='https://huggingface.co/billionkmstudio/proofz-ai-image-detector-onnx/resolve/main/onnx/model_uint8.onnx';
+try{caches.delete('proofz-model-v1')}catch(e){} // old cache held the copy from the previous source
 let ortLib=null;
 function renderModel(){
   if(S.model==null){mOut.innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;return}
@@ -730,7 +763,7 @@ function renderModel(){
 }
 async function modelBytes(onPct){
   let cache=null,res=null;
-  try{cache=await caches.open('proofz-model-v1');res=await cache.match(MODEL_URL)}catch(e){}
+  try{cache=await caches.open('proofz-model-v2');res=await cache.match(MODEL_URL)}catch(e){}
   if(res)return new Uint8Array(await res.arrayBuffer());
   const r=await fetch(MODEL_URL);if(!r.ok)throw new Error('model download '+r.status);
   const total=+r.headers.get('content-length')||0,reader=r.body.getReader(),parts=[];let got=0;

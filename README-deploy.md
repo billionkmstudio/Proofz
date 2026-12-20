@@ -1,4 +1,4 @@
-# Proofz v0.4.2 部署說明
+# Proofz v0.4.4 部署說明
 
 ## 檔案結構
 
@@ -73,3 +73,19 @@ Google 的 Gemini API 條款對服務英國、歐盟和瑞士用戶的產品有�
 
 ## 六、（建議）流量統計
 Cloudflare → Analytics & Logs → Web Analytics → Add a site → 選 Proofz 的 Pages 專案，用「自動注入」。不用 cookie，不用加 cookie banner。啟用後在私隱政策第 3 節加一句「Cloudflare Web Analytics（不使用 cookie）」。
+
+## 七、（v0.4.4）收費功能假門測試
+
+報告旁邊有「Dispute evidence pack — £1.99」。用戶撳下去會見到「未推出，留低 email」。
+用嚟測試有幾多人肯俾錢，未寫任何付款系統。
+
+- 需要 `PROOFZ_KV`（已綁好）。記錄：
+  - `fd:view:real:日期` 有幾多人上載咗真相（demo 圖唔計）
+  - `fd:click:real|demo:日期` 有幾多人撳咗個掣
+  - `fd:signup:real|demo:日期` 有幾多人留低 email
+  - `wl:電郵` 等候名單（喺 KV 介面睇，搜尋 `wl:`）
+- 睇統計：Pages → Settings → Variables and Secrets 加 Secret `STATS_TOKEN`（一串長隨機字），重新部署，
+  然後打開 `https://proofz.billionstudio.app/api/stats?token=你嗰串字`。冇設定時呢頁會回覆 404。
+- 點睇結果：`click_rate_real_photos`（撳掣人數 ÷ 上載真相人數）。
+  經驗值：fake door 有 3–5% 以上撳、當中有一部分留 email，就值得開始做收費版。至少等 100 個真實上載先判斷。
+- KV 免費額度每日 1,000 次寫入。流量大到接近上限時，Cloudflare 會停止寫入（網站照常運作），到時考慮升級 Workers Paid（US$5／月）。
