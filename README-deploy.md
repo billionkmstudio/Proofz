@@ -1,4 +1,4 @@
-# Proofz v0.3.0 部署說明
+# Proofz v0.4.0 部署說明
 
 ## 檔案結構
 
@@ -25,13 +25,29 @@ functions/api/health.js 告訴網頁 AI 視覺檢查有沒有開啟
 
 沒有設定金鑰時，該區塊會自動隱藏，其他功能照常運作。
 
-## 三、（建議）每日上限，保護額度
+## 三、（公開前必做）防濫用：Turnstile + 每日上限
 
+v0.4.0 起，`/api/check` 會：拒絕沒有 Origin 或來自其他網站的請求；每個 IP 每分鐘最多 5 次；
+設定了 Turnstile 就先驗證人機；設定了 KV 就再加每人每日及全站每日上限。
+
+### 3a. Cloudflare Turnstile（防機械人，免費）
+1. Cloudflare → Turnstile → Add widget。名稱 `Proofz`，Hostname 填 `proofz.billionstudio.app`，Widget mode 選 **Managed**。
+2. 複製 **Site Key** 和 **Secret Key**。
+3. Pages 專案 → Settings → Variables and Secrets（Production）：
+   - 變數 `TURNSTILE_SITE_KEY` = Site Key
+   - Secret `TURNSTILE_SECRET` = Secret Key
+4. 兩個都設定好才會啟用；少一個就自動關閉，網站照常運作。
+
+### 3b. 每日上限（KV）
 1. Cloudflare → Storage & Databases → KV → 建立 namespace，例如 `proofz-kv`。
 2. Pages 專案 → Settings → Bindings → 新增 KV binding，名稱 `PROOFZ_KV`，選剛才的 namespace。
-3. 新增變數 `DAILY_LIMIT`，例如 `300`。
+3. （選填）變數 `DAILY_LIMIT`（全站每日，預設 300）、`IP_DAILY_LIMIT`（每個訪客每日，預設 20）。
+   每人計數只儲存 IP 的單向 hash，2 日後自動刪除（私隱政策已寫明）。
 
-另外每個 IP 每分鐘最多 5 次（程式內已設定）。
+### 3c. Google 那邊的預算上限
+Google Cloud Console → Billing → Budgets & alerts，設每月預算提醒（例如 £5）。
+
+設定完重新部署一次（Deployments → Retry deployment）。
 
 ## 四、英國用戶的合規注意
 
@@ -42,3 +58,18 @@ Google 的 Gemini API 條款對服務英國、歐盟和瑞士用戶的產品有�
 - 私隱政策寫明：選擇 AI 視覺檢查時，縮細的相片會傳送給 Google Gemini 分析，Proofz 不儲存。
 
 在測試階段先用免費額度試，沒有問題。
+
+## 五、v0.4.0 新增檔案
+
+| 檔案 | 用途 |
+|---|---|
+| `privacy.html`、`terms.html` | 私隱政策、使用條款（中英雙語，網址 `/privacy`、`/terms`） |
+| `legal.css`、`legal.js` | 上述兩頁的樣式和語言切換 |
+| `robots.txt`、`sitemap.xml` | 搜尋引擎用 |
+| `favicon.svg`、`favicon-32.png`、`apple-touch-icon.png` | 網站圖示 |
+| `og-image.png` | WhatsApp／LinkedIn／X 分享預覽圖 |
+
+**私隱政策假設你已啟用 Gemini 付費層（Billing）。** 如果仍在用免費層，Google 可能用內容改進產品，政策第 2 節那句便不成立：要麼先啟用 Billing，要麼改寫該句。
+
+## 六、（建議）流量統計
+Cloudflare → Analytics & Logs → Web Analytics → Add a site → 選 Proofz 的 Pages 專案，用「自動注入」。不用 cookie，不用加 cookie banner。啟用後在私隱政策第 3 節加一句「Cloudflare Web Analytics（不使用 cookie）」。
