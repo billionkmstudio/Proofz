@@ -7,7 +7,7 @@
 <meta name="description" content="Free tool for UK shops: check whether a customer's “damaged item” refund photo is AI-generated, edited or copied. Checks metadata, AI labels, editing traces and copy-pasted areas in your browser.">
 <link rel="canonical" href="https://proofz.billionstudio.app/">
 <meta name="theme-color" content="#e3120b">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon.svg?v=2" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta property="og:type" content="website">
@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Proofz","url":"https://proofz.billionstudio.app/","applicationCategory":"BusinessApplication","operatingSystem":"Any (web browser)","description":"Checks whether a customer's damaged-item refund photo is AI-generated, edited or copied.","offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"},"publisher":{"@type":"Organization","name":"Billion Studio","url":"https://billionstudio.co.uk/","email":"info@billionstudio.app"}}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600&family=Space+Grotesk:wght@700&family=Inter:wght@400;600&family=Noto+Sans+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: calm forensic report written for a busy shop owner
    IDEA: an evidence sheet — the photo under examination, marked up, beside the examiner's verdict
@@ -37,7 +37,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,"Noto Sa
 .wrap{max-width:1240px;margin:0 auto}
 h1,h2{font-family:"Source Serif 4","Noto Sans TC",serif;font-weight:600;line-height:1.1;text-wrap:balance;margin:0}
 h1{font-size:clamp(30px,4.6vw,50px)}h2{font-size:clamp(22px,2.6vw,30px);margin-bottom:10px}
-.tab{display:inline-block;color:var(--ink);font:700 clamp(26px,2.8vw,32px)/1 Inter,"Noto Sans TC",sans-serif;letter-spacing:-.03em;margin-bottom:16px}
+.logo{display:inline-flex;align-items:baseline;font:700 clamp(30px,3.2vw,38px)/1 "Space Grotesk",Inter,sans-serif;letter-spacing:-.04em;color:var(--ink);text-decoration:none;margin-bottom:16px}.logo .lens{position:relative;display:inline-block;width:.54em;height:.54em;border:.105em solid currentColor;border-radius:50%;box-sizing:border-box;margin:0 .05em -.01em .04em}.logo .lens::after{content:"";position:absolute;width:.11em;height:.3em;background:var(--red);border-radius:.03em;right:-.17em;bottom:-.27em;transform:rotate(-45deg)}
 .lede{color:var(--mute);max-width:68ch;margin:12px 0 0}
 .top{padding-bottom:12px}
 .stage .wrap{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
@@ -101,7 +101,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 <body>
 <header class="band top"><div class="wrap">
   <div class="topbar">
-    <span class="tab">Proofz</span>
+    <a class="logo" href="/" aria-label="Proofz"><span aria-hidden="true">Pr</span><span class="lens" aria-hidden="true"></span><span aria-hidden="true">ofz</span></a>
     <div class="lang" role="group" aria-label="Language / 語言"><button type="button" data-lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh" aria-pressed="false">中文</button></div>
   </div>
   <h1 data-i="h1">Is this “damaged item” photo genuine?</h1>
@@ -179,7 +179,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.4.0</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span><span><a href="/privacy" data-i="fPriv">Privacy</a> · <a href="/terms" data-i="fTerms">Terms</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.4.2</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span><span><a href="/privacy" data-i="fPriv">Privacy</a> · <a href="/terms" data-i="fTerms">Terms</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -278,7 +278,7 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
 let S=null;
-const VERSION='v0.4.0';
+const VERSION='v0.4.2';
 
 const T={
 en:{
@@ -621,14 +621,14 @@ function reportHTML(){
   const mod=S.model!=null?`<h2>${esc(t('mH'))}</h2><p><b>${esc(t('mScore'))}: ${S.model}%</b> — ${esc(t(S.model>=80?'mHi':S.model>=50?'mMid':'mLo'))}</p><p class="m">${esc(t('mCaveat'))}</p>`:'';
   return `<!DOCTYPE html><html lang="${lang==='zh'?'zh-Hant':'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proofz – ${esc(t('rpH'))} – ${esc(S.file.name)}</title><style>
 @page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0 auto;max-width:860px;padding:28px 20px;font:14px/1.55 -apple-system,"Segoe UI",Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#121212;background:#fff}
-.tab{display:inline-block;color:#121212;font-weight:700;font-size:24px;letter-spacing:-.03em}h1{font:600 28px/1.15 Georgia,"Noto Serif TC",serif;margin:10px 0 4px}h2{font:600 18px/1.2 Georgia,"Noto Serif TC",serif;margin:26px 0 8px;break-after:avoid}
+.logo{display:inline-flex;align-items:baseline;font:700 26px/1 "Space Grotesk",Inter,Arial,sans-serif;letter-spacing:-.04em;color:#121212}.logo .lens{position:relative;display:inline-block;width:.54em;height:.54em;border:.105em solid currentColor;border-radius:50%;box-sizing:border-box;margin:0 .05em -.01em .04em}.logo .lens::after{content:"";position:absolute;width:.11em;height:.3em;background:#e3120b;border-radius:.03em;right:-.17em;bottom:-.27em;transform:rotate(-45deg)}h1{font:600 28px/1.15 Georgia,"Noto Serif TC",serif;margin:10px 0 4px}h2{font:600 18px/1.2 Georgia,"Noto Serif TC",serif;margin:26px 0 8px;break-after:avoid}
 .m{color:#55606a;font-size:13px}.top{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start;margin-top:18px}.top img{width:100%;border:1px solid #cfd8dd}
 .score{font:600 64px/1 Georgia,serif}.bar{height:8px;background:#e3ecf0;margin:8px 0 10px}.bar i{display:block;height:100%}
 table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #cfd8dd;padding:7px 6px;vertical-align:top}tr{break-inside:avoid}
 ol,ul{padding-left:20px}li{margin:3px 0}.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px}.maps img{width:100%;background:#000;display:block}figure{margin:0;break-inside:avoid}figcaption{font-size:12px;color:#55606a;margin-top:6px}.sha code{font-size:11px;word-break:break-all}footer{margin-top:30px;border-top:2px solid #121212;padding-top:10px;text-align:center;color:#55606a;font-size:12px}
 @media(max-width:600px){.top,.maps{grid-template-columns:1fr}}@media print{body{padding:0}a{color:inherit}}
 </style></head><body>
-<span class="tab">Proofz</span><h1>${esc(t('rpH'))}</h1>
+<span class="logo" aria-label="Proofz"><span aria-hidden="true">Pr</span><span class="lens" aria-hidden="true"></span><span aria-hidden="true">ofz</span></span><h1>${esc(t('rpH'))}</h1>
 <p class="m">${esc(t('rpGen'))}: ${esc(when)} · ${esc(t('rpFile'))}${esc(S.file.name)} · ${S.W} × ${S.H}</p>${S.sha?`<p class="m sha">${esc(t('m_sha'))}: <code>${esc(S.sha)}</code></p>`:''}
 <div class="top"><div>${img?`<img src="${img}" alt="${esc(t('rpPhoto'))}">`:''}</div>
 <div><div class="score">${S.sc}<span class="m" style="font:14px sans-serif"> / 100</span></div><div class="bar"><i style="width:${S.sc}%;background:${lv}"></i></div><p><b>${esc(S.lv)}</b></p><p>${esc(S.sum||'')}</p>${$('#ship').value?`<p class="m">${esc(t('shipLbl'))}: ${esc($('#ship').value)}</p>`:''}</div></div>
