@@ -2,13 +2,36 @@
 // Cloudflare Pages Function. Settings → Variables and Secrets:
 //   GEMINI_API_KEY  (secret, required)
 //   GEMINI_MODEL    (optional, default below)
-//   DAILY_LIMIT     (optional, default 300 checks per day, needs the PROOFZ_KV binding)
-// Optional KV binding: PROOFZ_KV (daily cap across all visitors).
+//   DAILY_LIMIT     (optional, default 300 checks per day for the whole site, needs PROOFZ_KV)
+//   IP_DAILY_LIMIT  (optional, default 20 checks per visitor per day, needs PROOFZ_KV)
+//   TURNSTILE_SITE_KEY + TURNSTILE_SECRET (recommended: Cloudflare Turnstile bot check)
+// KV binding: PROOFZ_KV (daily caps). Without it only the per-minute limit applies.
 
 const DEFAULT_MODEL = 'gemini-flash-lite-latest';
 const PER_MINUTE = 5;            // per visitor IP, best effort (per Cloudflare isolate)
 const MAX_B64 = 2_000_000;       // ~1.5 MB JPEG
 const hits = new Map();
+
+async function ipKey(ip, day) {
+  // Store a one-way hash, never the raw IP address.
+  const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(ip + '|' + day + '|proofz'));
+  return [...new Uint8Array(d)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function turnstileOk(token, ip, secret) {
+  if (!token || typeof token !== 'string' || token.length > 2048) return false;
+  const form = new FormData();
+  form.append('secret', secret);
+  form.append('response', token);
+  if (ip !== 'unknown') form.append('remoteip', ip);
+  try {
+    const r = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', { method: 'POST', body: form });
+    const j = await r.json();
+    return j.success === true;
+  } catch {
+    return false;
+  }
+}
 
 const PROMPT = {
   en: 'Write every text value in British English.',
@@ -55,24 +78,39 @@ function tooMany(ip) {
 export async function onRequestPost({ request, env }) {
   if (!env.GEMINI_API_KEY) return json({ error: 'not_configured' }, 503);
 
-  // Same-site use only: refuse calls made from other websites.
+  // Same-site use only: browsers always send Origin on a POST, so refuse calls without it or from other sites.
   const origin = request.headers.get('Origin');
-  if (origin && new URL(origin).host !== new URL(request.url).host) return json({ error: 'origin' }, 403);
+  let sameSite = false;
+  try { sameSite = Boolean(origin) && new URL(origin).host === new URL(request.url).host; } catch {}
+  if (!sameSite) return json({ error: 'origin' }, 403);
 
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown';
   if (tooMany(ip)) return json({ error: 'rate_limited' }, 429);
-
-  if (env.PROOFZ_KV) {
-    const key = 'day:' + new Date().toISOString().slice(0, 10);
-    const used = Number(await env.PROOFZ_KV.get(key)) || 0;
-    if (used >= (Number(env.DAILY_LIMIT) || 300)) return json({ error: 'rate_limited' }, 429);
-    await env.PROOFZ_KV.put(key, String(used + 1), { expirationTtl: 172800 });
-  }
 
   let body;
   try { body = await request.json(); } catch { return json({ error: 'bad_json' }, 400); }
   const image = String(body.image || '');
   if (!image || image.length > MAX_B64 || !/^[A-Za-z0-9+/=]+$/.test(image)) return json({ error: 'bad_image' }, 400);
+
+  // Bot check before any paid call. Switched on when both Turnstile keys are set.
+  if (env.TURNSTILE_SECRET && env.TURNSTILE_SITE_KEY) {
+    if (!(await turnstileOk(body.token, ip, env.TURNSTILE_SECRET))) return json({ error: 'captcha' }, 403);
+  }
+
+  // Daily caps: per visitor and for the whole site. Counted only for requests that reach Gemini.
+  if (env.PROOFZ_KV) {
+    const day = new Date().toISOString().slice(0, 10);
+    const siteKey = 'day:' + day;
+    const visitorKey = 'ip:' + day + ':' + (await ipKey(ip, day));
+    const [siteUsed, visitorUsed] = (await Promise.all([env.PROOFZ_KV.get(siteKey), env.PROOFZ_KV.get(visitorKey)])).map((v) => Number(v) || 0);
+    if (visitorUsed >= (Number(env.IP_DAILY_LIMIT) || 20)) return json({ error: 'rate_limited' }, 429);
+    if (siteUsed >= (Number(env.DAILY_LIMIT) || 300)) return json({ error: 'busy' }, 429);
+    await Promise.all([
+      env.PROOFZ_KV.put(siteKey, String(siteUsed + 1), { expirationTtl: 172800 }),
+      env.PROOFZ_KV.put(visitorKey, String(visitorUsed + 1), { expirationTtl: 172800 }),
+    ]);
+  }
+
   const lang = body.lang === 'zh' ? 'zh' : 'en';
   const model = env.GEMINI_MODEL || DEFAULT_MODEL;
 
