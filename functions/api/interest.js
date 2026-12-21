@@ -6,6 +6,13 @@
 // KV keys:
 //   fd:<event>:<YYYY-MM-DD>   daily counter (kept 400 days)
 //   wl:<email>                waitlist entry {ts, lang, demo} (kept until you delete it)
+//
+// Optional email alert to the owner for each new signup (Cloudflare Email Service REST API).
+// Set all four, or leave them out and no email is sent:
+//   CF_ACCOUNT_ID    (text)   Cloudflare account ID
+//   CF_EMAIL_TOKEN   (secret) API token with Email Sending: Edit
+//   NOTIFY_FROM      (text)   e.g. proofz@billionstudio.app — domain onboarded for Email Sending
+//   NOTIFY_TO        (text)   your own address, verified in Email Routing (free to send to)
 
 const PER_MINUTE = 20;
 const hits = new Map();
@@ -23,12 +30,53 @@ function tooMany(ip) {
   return list.length > PER_MINUTE;
 }
 
+const escHtml = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+async function notifyOwner(env, entry, total) {
+  if (!env.CF_ACCOUNT_ID || !env.CF_EMAIL_TOKEN || !env.NOTIFY_FROM || !env.NOTIFY_TO) return;
+  const lines = [
+    `New Proofz waitlist signup (evidence pack, £1.99 fake door)`,
+    ``,
+    `Email: ${entry.email}`,
+    `Language: ${entry.lang}`,
+    `Clicked from: ${entry.demo ? 'demo image' : 'their own photo'}`,
+    `Time (UTC): ${entry.ts}`,
+    `Waitlist total: ${total}`,
+  ];
+  try {
+    const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${env.CF_ACCOUNT_ID}/email/sending/send`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${env.CF_EMAIL_TOKEN}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from: env.NOTIFY_FROM,
+        to: env.NOTIFY_TO,
+        subject: `Proofz: new waitlist signup (${total})`,
+        text: lines.join('\n'),
+        html: '<p>' + lines.map(escHtml).join('<br>') + '</p>',
+      }),
+    });
+    if (!r.ok) console.log('notify failed', r.status, (await r.text()).slice(0, 300));
+  } catch (e) {
+    console.log('notify error', String(e).slice(0, 200));
+  }
+}
+
+async function countWaitlist(kv) {
+  let n = 0, cursor;
+  do {
+    const page = await kv.list({ prefix: 'wl:', cursor });
+    n += page.keys.length;
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return n;
+}
+
 async function bump(kv, key) {
   const n = Number(await kv.get(key)) || 0;
   await kv.put(key, String(n + 1), { expirationTtl: 400 * 86400 });
 }
 
-export async function onRequestPost({ request, env }) {
+export async function onRequestPost({ request, env, waitUntil }) {
   const origin = request.headers.get('Origin');
   let sameSite = false;
   try { sameSite = Boolean(origin) && new URL(origin).host === new URL(request.url).host; } catch {}
@@ -54,8 +102,12 @@ export async function onRequestPost({ request, env }) {
     const key = 'wl:' + email;
     const exists = await env.PROOFZ_KV.get(key);
     if (!exists) {
-      await env.PROOFZ_KV.put(key, JSON.stringify({ ts: new Date().toISOString(), lang: body.lang === 'zh' ? 'zh' : 'en', demo }));
+      const entry = { ts: new Date().toISOString(), lang: body.lang === 'zh' ? 'zh' : 'en', demo };
+      await env.PROOFZ_KV.put(key, JSON.stringify(entry));
       await bump(env.PROOFZ_KV, `fd:signup:${tag}:${day}`);
+      // Send the alert after replying, so the visitor does not wait for it.
+      const job = (async () => notifyOwner(env, { email, ...entry }, await countWaitlist(env.PROOFZ_KV)))();
+      if (typeof waitUntil === 'function') waitUntil(job); else await job;
     }
     return json({ ok: true });
   }

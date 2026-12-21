@@ -1,4 +1,4 @@
-# Proofz v0.4.4 部署說明
+# Proofz v0.4.5 部署說明
 
 ## 檔案結構
 
@@ -89,3 +89,22 @@ Cloudflare → Analytics & Logs → Web Analytics → Add a site → 選 Proofz 
 - 點睇結果：`click_rate_real_photos`（撳掣人數 ÷ 上載真相人數）。
   經驗值：fake door 有 3–5% 以上撳、當中有一部分留 email，就值得開始做收費版。至少等 100 個真實上載先判斷。
 - KV 免費額度每日 1,000 次寫入。流量大到接近上限時，Cloudflare 會停止寫入（網站照常運作），到時考慮升級 Workers Paid（US$5／月）。
+
+## 八、（v0.4.5）有人登記就 email 通知你
+
+用 Cloudflare Email Service 的 REST API。寄去你自己已驗證的地址免費（Free plan 都得）。
+四個變數都設定好才會寄；少一個就唔寄，其他功能照常。同一個 email 重複登記唔會再寄。
+
+1. **驗證收件地址**：Cloudflare → billionstudio.app → Email → Email Routing →
+   Destination addresses → 加你想收通知的郵箱，去郵箱撳確認連結。
+2. **開通寄件**：同一個 Email 區 → Email Sending → 加 `billionstudio.app`（會自動加 `cf-bounce` 子網域的 DNS 記錄）。
+3. **API Token**：右上角頭像 → My Profile → API Tokens → Create Token → Custom token，
+   權限選 Account → **Email Sending: Edit**，只限你的帳戶。複製 token（只顯示一次）。
+4. **Account ID**：Cloudflare 首頁右邊欄（或 Workers & Pages 概覽）有 Account ID。
+5. Pages → Proofz → Settings → Variables and Secrets（Production）：
+   - `CF_ACCOUNT_ID`（Text）＝ Account ID
+   - `CF_EMAIL_TOKEN`（**Secret**）＝ 第 3 步的 token
+   - `NOTIFY_FROM`（Text）＝ `proofz@billionstudio.app`
+   - `NOTIFY_TO`（Text）＝ 第 1 步驗證的郵箱
+6. 重新部署。用一個新 email 在網站登記測試。收唔到的話：Pages → Functions → Real-time logs，
+   搜 `notify failed` 會看到 Cloudflare 回覆的錯誤原因。
