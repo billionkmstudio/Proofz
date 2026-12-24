@@ -66,6 +66,14 @@ button:disabled{opacity:.5;cursor:wait}
 .bad{background:var(--red)}.warn{background:var(--amb)}.ok{background:var(--ok)}.info{background:var(--slate)}
 .btns{display:flex;flex-wrap:wrap;gap:10px}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .fd{border:2px solid var(--ink);padding:14px 16px;margin:16px 0 4px}.fd h3{font:600 17px/1.3 Inter,"Noto Sans TC",sans-serif;margin:0 0 4px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}.fd h3 span{color:var(--red)}.fd p{margin:0 0 10px;font-size:14px;color:var(--mute)}.fd form{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}.fd input{flex:1 1 200px;font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink)}.fd .soon{color:var(--ink)}.fd .msg{margin:8px 0 0;font-size:14px;color:var(--ink)}.fd form[hidden]{display:none}#fdBox{margin-top:14px}
+.fd ul{margin:0 0 12px;padding-left:20px;font-size:14px}.fd li{margin:4px 0}.fd .warnbox{border-left:4px solid var(--amb);padding-left:10px;color:var(--ink)}
+.agree{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:0 0 12px;cursor:pointer}.fd .agree input,.pack .agree input{flex:none;width:22px;height:22px;min-height:0;margin:1px 0 0;padding:0;accent-color:var(--ink)}
+.testtag{background:var(--amb);color:var(--bg);padding:2px 8px;font-size:12px;font-weight:600}
+.paybar{border:2px solid var(--ink);padding:12px 16px;margin-bottom:18px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}.paybar p{margin:0}.paybar[hidden]{display:none}
+.pack{background:var(--panel)}.pack[hidden]{display:none}.pack .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px;margin:18px 0}
+.pack label.f{margin:0;color:var(--ink);align-content:start}.pack input:not([type=checkbox]),.pack select,.pack textarea{font:16px/1.5 Inter,"Noto Sans TC",sans-serif;width:100%;min-height:44px;padding:8px 10px;border:2px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:0}
+.pack textarea{min-height:300px;resize:vertical}.pack textarea.msg{min-height:270px}.pack fieldset{border:0;padding:0;margin:0 0 6px}.pack legend{font-weight:600;padding:0;margin-bottom:8px}.pack .agree{margin-bottom:8px;font-size:15px}
+.pack select:focus-visible,.pack textarea:focus-visible{outline:3px solid var(--slate);outline-offset:2px}.msgs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:22px}.msgs h4{margin:0 0 8px;font-size:16px}.msgs button{margin-top:8px}
 .maps .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-top:16px}
 figure{margin:0}figure canvas{width:100%;height:auto;display:block;background:#000;min-height:160px}
 figcaption{font-size:15px;color:var(--mute);margin-top:8px}figcaption strong{color:var(--ink)}
@@ -110,6 +118,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></header>
 
 <main>
+<div class="wrap" style="padding-inline:max(5vw,16px)"><div class="paybar" id="payBar" role="status" hidden><p id="payBarTxt"></p><button type="button" id="payBarBtn" hidden></button></div></div>
 <section class="band stage"><div class="wrap">
   <div class="viewer" id="viewer">
     <label class="drop" id="drop" for="file"><span data-i="drop">Drag a photo here, or</span><span class="btn" style="display:inline-flex;align-items:center" role="button" data-i="pick">Choose photo</span></label>
@@ -125,18 +134,65 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
     <ul class="ev" id="ev"></ul>
     <div class="btns"><button id="copy" class="ghost" data-i="copy">Copy report</button><button id="dlHtml" class="ghost" data-i="dlHtml">Download report</button><button id="dlPdf" class="ghost" data-i="dlPdf">Save as PDF</button><a href="#report" class="more" data-i="more">See the full analysis ↓</a></div>
     <div class="fd" id="fd">
-      <h3><b data-i="fdT">Dispute evidence pack</b><span>£1.99</span></h3>
-      <p data-i="fdP">A ready-to-submit PDF for PayPal, eBay, Etsy or card disputes: file fingerprint, time-stamped results, the AI analysis and suggested wording.</p>
+      <h3><b data-i="fdT">Dispute evidence pack</b><span id="fdPrice">£1.99</span></h3>
+      <p data-i="fdP">A document you can submit to PayPal, eBay, Etsy or your card provider, plus ready-written replies to the customer. The checks and the basic report stay free.</p>
       <button type="button" id="fdBtn" data-i="fdBtn">Get evidence pack</button>
       <div id="fdBox" hidden>
+        <div id="fdWait">
         <p class="soon" data-i="fdSoon">This isn’t available yet — we’re checking whether sellers want it before we build it. Leave your email and we’ll tell you when it’s ready.</p>
         <form id="fdForm" novalidate><label class="sr" for="fdEmail" data-i="fdEmailL">Email address</label><input type="email" id="fdEmail" autocomplete="email" placeholder="you@shop.co.uk" required><button type="submit" data-i="fdSend">Notify me</button></form>
         <p class="note" data-ih="fdPriv"></p>
+        </div>
+        <div id="fdPay" hidden>
+          <ul><li data-i="pkL1"></li><li data-i="pkL2"></li><li data-i="pkL3"></li><li data-i="pkL4"></li></ul>
+          <p data-ih="pkSample"></p>
+          <p class="warnbox" id="pkWarn" hidden></p>
+          <label class="agree"><input type="checkbox" id="pkAgree"><span data-ih="pkAgree"></span></label>
+          <button type="button" id="pkPay"></button>
+          <p class="note" style="margin:10px 0 0" data-i="pkPayNote"></p>
+        </div>
         <p class="msg" id="fdMsg" aria-live="polite" aria-atomic="true"></p>
       </div>
     </div>
     <p class="note" data-i="note">The score is guidance only. Never accuse a customer of fraud on the score alone.</p>
   </aside>
+</div></section>
+
+<section class="band pack" id="packSec" hidden><div class="wrap">
+  <h2 data-i="pkH"></h2>
+  <p class="note" id="pkRef"></p>
+  <p data-i="pkIntro"></p>
+  <p class="note" data-i="pkHint" id="pkHint"></p>
+  <form id="pkForm" onsubmit="return false">
+    <div class="fields">
+      <label class="f"><span data-i="pfOrder"></span><input name="order" maxlength="60" autocomplete="off"></label>
+      <label class="f"><span data-i="pfPlatform"></span><input name="platform" maxlength="60" list="pkPlatforms" autocomplete="off"><datalist id="pkPlatforms"><option>eBay</option><option>Etsy</option><option>PayPal</option><option>Amazon</option><option>Shopify</option><option>Vinted</option></datalist></label>
+      <label class="f"><span data-i="pfItem"></span><input name="item" maxlength="120" autocomplete="off"></label>
+      <label class="f"><span data-i="pfValue"></span><input name="value" maxlength="30" placeholder="£24.99" autocomplete="off"></label>
+      <label class="f"><span data-i="pfClaimed"></span><input name="claimed" type="date"></label>
+      <label class="f"><span data-i="pfAsked"></span><input name="asked" type="date"></label>
+      <label class="f"><span data-i="pfReply"></span><select name="reply"><option value="" data-i="prSkip"></option><option value="none" data-i="prNone"></option><option value="refused" data-i="prRefused"></option><option value="partial" data-i="prPartial"></option></select></label>
+      <label class="f"><span data-i="pfShop"></span><input name="shop" maxlength="80" autocomplete="organization"></label>
+    </div>
+    <fieldset><legend data-i="paH"></legend>
+      <label class="agree"><input type="checkbox" name="pa_track"><span data-i="pa_track"></span></label>
+      <label class="agree"><input type="checkbox" name="pa_packed"><span data-i="pa_packed"></span></label>
+      <label class="agree"><input type="checkbox" name="pa_listing"><span data-i="pa_listing"></span></label>
+      <label class="agree"><input type="checkbox" name="pa_msgs"><span data-i="pa_msgs"></span></label>
+      <label class="agree"><input type="checkbox" name="pa_orig"><span data-i="pa_orig"></span></label>
+    </fieldset>
+    <h3><label for="pkState" data-i="psH"></label></h3>
+    <p class="note" data-i="psNote"></p>
+    <textarea id="pkState" lang="en-GB" maxlength="4000"></textarea>
+    <div class="btns" style="margin:10px 0 0"><button type="button" id="pkPdf" data-i="pkPdf"></button><button type="button" class="ghost" id="pkFile" data-i="pkFile"></button><button type="button" class="ghost" id="pkCopy" data-i="pkCopy"></button><button type="button" class="ghost" id="pkReset" data-i="pkReset"></button></div>
+    <h3 data-i="pmH"></h3>
+    <p class="note" data-i="pmNote"></p>
+    <div class="msgs">
+      <div><h4 data-i="pm_ask"></h4><textarea class="msg" id="pm_ask" lang="en-GB"></textarea><button type="button" class="ghost" data-copy="pm_ask" data-i="pkCopyMsg"></button></div>
+      <div><h4 data-i="pm_returns"></h4><textarea class="msg" id="pm_returns" lang="en-GB"></textarea><button type="button" class="ghost" data-copy="pm_returns" data-i="pkCopyMsg"></button></div>
+      <div><h4 data-i="pm_hold"></h4><textarea class="msg" id="pm_hold" lang="en-GB"></textarea><button type="button" class="ghost" data-copy="pm_hold" data-i="pkCopyMsg"></button></div>
+    </div>
+  </form>
 </div></section>
 
 <section class="band report" id="report"><div class="wrap">
@@ -192,7 +248,7 @@ footer a{color:inherit;text-decoration:underline;text-underline-offset:3px}foote
 </div></section>
 </main>
 
-<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.4.5</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span><span><a href="/privacy" data-i="fPriv">Privacy</a> · <a href="/terms" data-i="fTerms">Terms</a></span></footer>
+<footer><span>© 2026 <a href="https://billionstudio.co.uk" rel="noopener">Billion Studio</a></span><span>Proofz v0.5.0</span><span><a href="mailto:info@billionstudio.app">info@billionstudio.app</a></span><span><a href="/privacy" data-i="fPriv">Privacy</a> · <a href="/terms" data-i="fTerms">Terms</a></span></footer>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -290,8 +346,8 @@ function clones(src,W,H){
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const mk=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-let S=null;
-const VERSION='v0.4.5';
+let S=null,PAY=null,PACK=null; // PAY: price from the server. PACK: the unlocked pack for the photo on screen.
+const VERSION='v0.5.0';
 
 const T={
 en:{
@@ -327,7 +383,30 @@ en:{
   h1:'Is this “damaged item” photo genuine?',
   lede:'Upload the photo a customer sent with their refund request. Proofz checks its metadata, AI labels, editing traces and copy-pasted areas, then gives a suspicion score. The checks run in your browser; the photo only leaves your device if you choose the AI visual check.',
   drop:'Drag a photo here, or',pick:'Choose photo',scoreLbl:'/ 100 suspicion',analysing:'Analysing…',
-  shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',dlHtml:'Download report',dlPdf:'Save as PDF',fdT:'Dispute evidence pack',fdP:'A ready-to-submit PDF for PayPal, eBay, Etsy or card disputes: file fingerprint, time-stamped results, the AI analysis and suggested wording.',fdBtn:'Get evidence pack',fdSoon:'This isn’t available yet — we’re checking whether sellers want it before we build it. Leave your email and we’ll tell you when it’s ready.',fdEmailL:'Email address',fdSend:'Notify me',fdPriv:'We’ll only email you about this. See our <a href="/privacy">Privacy Policy</a>.',fdOk:'Thanks — you’re on the list.',fdBad:'Please enter a valid email address.',fdErr:'Something went wrong — please try again.',
+  shipLbl:'Dispatch date (optional, to check when the photo was taken)',copy:'Copy report',dlHtml:'Download report',dlPdf:'Save as PDF',fdT:'Dispute evidence pack',fdP:'A document you can submit to PayPal, eBay, Etsy or your card provider, plus ready-written replies to the customer. The checks and the basic report stay free.',fdBtn:'Get evidence pack',fdSoon:'This isn’t available yet — we’re checking whether sellers want it before we build it. Leave your email and we’ll tell you when it’s ready.',fdEmailL:'Email address',fdSend:'Notify me',fdPriv:'We’ll only email you about this. See our <a href="/privacy">Privacy Policy</a>.',fdOk:'Thanks — you’re on the list.',fdBad:'Please enter a valid email address.',fdErr:'Something went wrong — please try again.',
+  pkL1:'A case statement written from your order details and the findings, which you can edit',pkL2:'A PDF for this photo with a reference number, file fingerprint, recorded time and the full analysis',pkL3:'A list of the other evidence you are sending',pkL4:'Three polite messages to the customer: ask for evidence, ask for a return, or hold the refund',
+  pkSample:'<a href="/sample-pack" target="_blank" rel="noopener">See a sample pack</a> before you buy.',
+  pkAgree:'Unlock the pack as soon as I pay. I understand I then lose my 14-day right to cancel. I agree to the <a href="/terms" target="_blank" rel="noopener">Terms</a>.',
+  pkPayBtn:p=>`Pay ${p}`,pkPayNote:'One payment for one photo. No account or subscription. Card payment is handled by Stripe. The pack does not guarantee that you will win a dispute.',
+  pkDemo:'This is the demo image. Choose your customer’s photo first.',pkNoSha:'This browser could not read the file’s fingerprint, so we cannot sell a pack for it. Please try another browser.',
+  pkLow:'Our checks found no obvious red flags in this photo, so a pack is unlikely to help your case.',pkRunAi:'Tip: run the AI visual check below first, so you can see its result before you pay.',
+  pkNeedAgree:'Please tick the box to continue.',pkGoing:'Opening the payment page…',pkPayErr:'The payment page could not be opened. You have not been charged. Please try again.',
+  pkBack:'Payment cancelled. You have not been charged.',pkChecking:'Checking your payment…',pkUnpaid:'This payment has not gone through, so the pack is still locked.',
+  pkPick:'Payment received. Choose the same photo again to open your pack.',pkOther:'This payment is for a different photo. Choose the photo you paid for to open the pack.',
+  pkRefunded:'This payment was refunded, so the pack is closed.',pkNet:'We could not check your payment just now. Your payment is safe — please try again.',pkRetry:'Try again',
+  pkReady:r=>`Your evidence pack ${r} is ready.`,pkReopenQ:'You have a paid evidence pack saved on this device.',pkReopen:'Open it',pkGo:'Go to the pack',
+  pkH:'Your evidence pack',pkRefL:(r,d)=>`Reference ${r} · Recorded ${d}`,pkTest:'TEST MODE — no real payment',
+  pkIntro:'Fill in what you know. Your answers stay in this browser and go straight into the document.',pkHint:'The AI visual check has not been run for this photo in English. Switch to English and run it further down to include its analysis in the pack.',
+  pfOrder:'Order number',pfPlatform:'Where you sold it',pfItem:'Item',pfValue:'Order value',pfClaimed:'Date the customer complained',pfAsked:'Date you asked for more evidence',pfReply:'Customer’s response',pfShop:'Your name or shop name',
+  prSkip:'Leave out',prNone:'No reply yet',prRefused:'Declined to send it',prPartial:'Replied without the evidence',
+  paH:'Other evidence you are sending',pa_track:'Tracking or proof of delivery',pa_packed:'Photo of the item before dispatch',pa_listing:'Listing or product description',pa_msgs:'Messages with the customer',pa_orig:'The customer’s original photo file',
+  psH:'Your statement',psNote:'Check every line is true before you send it. Once you edit it, changes to the fields above no longer update it.',
+  pkPdf:'Save pack as PDF',pkFile:'Download pack',pkCopy:'Copy statement',pkReset:'Rewrite from my answers',
+  pmH:'Messages to the customer',pmNote:'These are for you to send and are not in the PDF.',pm_ask:'1. Ask for evidence',pm_returns:'2. Ask for the item back',pm_hold:'3. Hold the refund',pkCopyMsg:'Copy message',pkCopied:'Copied',
+  pdT:'Evidence pack: photo examination',pdRef:'Reference',pdRec:'Fingerprint recorded',pdCase:'Seller’s statement',pdAlso:'Other evidence supplied by the seller',pdShip:'Dispatched',
+  pdHow:'How to read this document',pdHow1:'Proofz ran automated checks on the photo file supplied by the seller. The suspicion score and findings are indicators, not proof. Genuine photos can trigger warnings, and edited photos can pass.',
+  pdHow2:'The fingerprint (SHA-256) identifies the exact file. Anyone holding the same file can calculate it and compare. It was recorded with the payment for this pack at the time shown. The recorded time shows when the file was submitted, not when the photo was taken.',
+  pdHow3:'The statement was written by the seller, who is responsible for its accuracy.',pdApp:'Full analysis',
   rpH:'Photo check report',rpNoShip:'No dispatch date was given',rpNA:'Not run when this report was made',
   rpA_ship:'Compare the photo’s capture time with the date you dispatched the item.',rpA_claude:'Run the AI visual check in Proofz for a look at the picture itself.',rpA_model:'Run the free AI model check in Proofz for a second opinion.',
   m_sha:'File fingerprint (SHA-256)',m_shaNote:'Proves which exact file was checked; any change to the file changes it',rpGen:'Generated',rpPhoto:'Photo checked',rpChecks:'Checks',rpPopup:'Please allow pop-ups for this site to save the PDF.',rpPdfTip:'In the print window, choose “Save as PDF” as the printer.',
@@ -418,7 +497,26 @@ zh:{
   h1:'客人交來的「破損相」，信得過嗎？',
   lede:'上載退款申請附上的相片，系統會檢查 metadata、AI 生成標記、改圖痕跡和複製區域，再給出可疑程度評分。檢查在你的瀏覽器內進行；只有選擇 AI 視覺檢查時，相片才會傳送出去。',
   drop:'拖相片到這裏，或',pick:'選擇相片',scoreLbl:'/ 100 可疑程度',analysing:'分析中…',
-  shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',dlHtml:'下載報告',dlPdf:'儲存為 PDF',fdT:'爭議證據包',fdP:'可直接提交給 PayPal、eBay、Etsy 或信用卡爭議的 PDF：檔案指紋、附時間的檢查結果、AI 分析及建議回覆字句。',fdBtn:'取得證據包',fdSoon:'此功能尚未推出——我們想先確認賣家是否需要。留下電郵，推出時通知你。',fdEmailL:'電郵地址',fdSend:'通知我',fdPriv:'我們只會就此功能聯絡你。詳見<a href="/privacy">私隱政策</a>。',fdOk:'多謝，已登記。',fdBad:'請輸入有效的電郵地址。',fdErr:'出現問題，請再試一次。',
+  shipLbl:'貨品寄出日期（選填，用來核對拍攝時間）',copy:'複製報告',dlHtml:'下載報告',dlPdf:'儲存為 PDF',fdT:'爭議證據包',fdP:'一份可提交給 PayPal、eBay、Etsy 或信用卡公司的文件，另加寫好的客人回覆字句。檢查和基本報告照舊免費。',fdBtn:'取得證據包',fdSoon:'此功能尚未推出——我們想先確認賣家是否需要。留下電郵，推出時通知你。',fdEmailL:'電郵地址',fdSend:'通知我',fdPriv:'我們只會就此功能聯絡你。詳見<a href="/privacy">私隱政策</a>。',fdOk:'多謝，已登記。',fdBad:'請輸入有效的電郵地址。',fdErr:'出現問題，請再試一次。',
+  pkL1:'案件陳述：按你的訂單資料和檢查結果寫好，可以自行修改',pkL2:'這張相片的 PDF：附參考編號、檔案指紋、記錄時間和完整分析',pkL3:'你會一併提交的其他證據清單',pkL4:'三封給客人的禮貌訊息：索取證據、要求退回貨品、暫緩退款',
+  pkSample:'購買前可先<a href="/sample-pack" target="_blank" rel="noopener">看樣本</a>。文件和訊息均為英文。',
+  pkAgree:'付款後立即解鎖證據包。我明白解鎖後便失去 14 日取消權，並同意<a href="/terms" target="_blank" rel="noopener">使用條款</a>。',
+  pkPayBtn:p=>`付款 ${p}`,pkPayNote:'每張相片付款一次，毋須帳戶或訂閱。信用卡付款由 Stripe 處理。證據包不保證你能在爭議中勝出。',
+  pkDemo:'這是示範圖。請先選擇客人傳來的相片。',pkNoSha:'此瀏覽器未能讀取檔案指紋，所以無法為它提供證據包。請改用其他瀏覽器。',
+  pkLow:'我們在這張相片中未見明顯疑點，證據包未必對你有幫助。',pkRunAi:'提示：先執行下方的 AI 視覺檢查，看過結果再決定是否付款。',
+  pkNeedAgree:'請先剔選方格。',pkGoing:'正在開啟付款頁…',pkPayErr:'未能開啟付款頁，沒有扣款。請再試一次。',
+  pkBack:'已取消付款，沒有扣款。',pkChecking:'正在核對付款…',pkUnpaid:'這筆付款未完成，證據包仍未解鎖。',
+  pkPick:'已收到付款。請重新選擇同一張相片，以開啟證據包。',pkOther:'這筆付款屬於另一張相片。請選擇你付款時的那張相片。',
+  pkRefunded:'這筆付款已退款，證據包已關閉。',pkNet:'暫時未能核對付款。你的付款不受影響，請再試一次。',pkRetry:'再試一次',
+  pkReady:r=>`證據包 ${r} 已準備好。`,pkReopenQ:'此裝置存有你已付款的證據包。',pkReopen:'開啟',pkGo:'前往證據包',
+  pkH:'你的證據包',pkRefL:(r,d)=>`參考編號 ${r} · 記錄時間 ${d}`,pkTest:'測試模式：沒有真實付款',
+  pkIntro:'填寫你知道的資料。內容只留在此瀏覽器，並會直接寫入文件。文件為英文，請用英文填寫。',pkHint:'這張相片未有英文版的 AI 視覺檢查結果。如要把分析加入證據包，請切換至 English，再在下方執行檢查。',
+  pfOrder:'訂單編號',pfPlatform:'銷售平台',pfItem:'貨品',pfValue:'訂單金額',pfClaimed:'客人投訴日期',pfAsked:'你索取更多證據的日期',pfReply:'客人的回應',pfShop:'你的姓名或店名',
+  prSkip:'不提及',prNone:'未有回覆',prRefused:'拒絕提供',prPartial:'有回覆但沒有提供證據',
+  paH:'你會一併提交的其他證據',pa_track:'追蹤或送達證明',pa_packed:'寄出前的貨品相片',pa_listing:'商品頁或產品描述',pa_msgs:'與客人的對話記錄',pa_orig:'客人的原始相片檔案',
+  psH:'你的陳述（英文）',psNote:'提交前請確認每一句都屬實。自行修改後，上方欄位的更改不會再自動更新此內容。',
+  pkPdf:'儲存證據包 PDF',pkFile:'下載證據包',pkCopy:'複製陳述',pkReset:'按上方資料重寫',
+  pmH:'給客人的訊息（英文）',pmNote:'由你自行傳送，不會放入 PDF。',pm_ask:'1. 索取證據',pm_returns:'2. 要求退回貨品',pm_hold:'3. 暫緩退款',pkCopyMsg:'複製訊息',pkCopied:'已複製',
   rpH:'相片驗證報告',rpNoShip:'未提供寄出日期',rpNA:'產生報告時未執行',
   rpA_ship:'核對相片拍攝時間與貨品寄出日期。',rpA_claude:'在 Proofz 執行 AI 視覺檢查，分析圖片內容。',rpA_model:'在 Proofz 執行免費 AI 模型檢查，作第二意見。',
   m_sha:'檔案指紋（SHA-256）',m_shaNote:'證明檢查的是哪一個檔案；檔案有任何改動，指紋都會改變',rpGen:'產生時間',rpPhoto:'受檢相片',rpChecks:'檢查結果',rpPopup:'請允許此網站的彈出視窗，才能儲存 PDF。',rpPdfTip:'在列印視窗中，把印表機選為「另存為 PDF」。',
@@ -489,6 +587,7 @@ function applyLang(){
   if(S){$('#cap').textContent=S.demo?t('demoCap'):S.file.name;if(!S.bm)draw();metaTable();score();if(S.claude==null)$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;renderModel()}
   if(vision)$('#aiNote').textContent=t(vision==='claude'?'aiNoteClaude':'aiNoteGemini');
   const fm=$('#fdMsg');if(fm&&fm.dataset.k)fm.textContent=t(fm.dataset.k);
+  renderOffer();renderPack();renderBar();
 }
 document.querySelectorAll('.lang button').forEach(b=>b.addEventListener('click',()=>{lang=b.dataset.lang;try{localStorage.setItem('proofz-lang',lang)}catch(e){}applyLang()}));
 
@@ -506,7 +605,7 @@ function bgWhite(bm){
   return n?k/n:0;
 }
 function score(){
-  if(!S)return;
+  if(!S||S.bm===undefined||(S.bm&&!S.el))return; // still analysing
   const m=S.meta,C=[];let sc=10;
   const chk=(id,st,found,w=0)=>{sc+=w;C.push({id,st,found,w})};
   if(m.iptc||m.ai.length){const f=[];if(m.iptc)f.push(t('ev_iptc',t(m.iptc==='comp'?'iptc_comp':'iptc_gen')));if(m.ai.length)f.push(t('ev_ai',m.ai.join(t('sep'))));chk('ai','bad',f.join(' · '),(m.iptc?55:0)+(m.ai.length?(m.iptc?10:45):0))}
@@ -565,6 +664,7 @@ function score(){
   $('#acts').innerHTML=A.map(k=>`<li>${t(k)}</li>`).join(''); // our own static strings only
   const tmp=document.createElement('div');
   S.sc=sc;S.lv=lvl[0];S.sum=sum;S.C=C;S.A=A;S.ev=conc.map(c=>({t:c.found}));S.acts=A.map(k=>{tmp.innerHTML=t(k);return tmp.textContent});
+  renderOffer();
 }
 
 function metaTable(){
@@ -578,24 +678,34 @@ function metaTable(){
   $('#meta').innerHTML=rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td>${esc(r[2])}</td></tr>`).join('');
 }
 
-async function analyse(file,demo){
+async function analyse(file,demo,saved){
+  if(!saved)barSet(null);
+  const run=analyse.n=(analyse.n||0)+1;
   $('#vt').textContent=t('analysing');$('#aiOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
-  const buf=await file.arrayBuffer();
+  const stale=()=>run!==analyse.n; // another photo was chosen meanwhile
+  const buf=await file.arrayBuffer();if(stale())return;
   S={file,meta:parseMeta(buf),claude:null,model:null,demo,sha:''};
-  if(!demo)track('view').catch(()=>{});
-  if(!$('#fdForm').hidden){$('#fdBox').hidden=true;$('#fdMsg').textContent='';$('#fdMsg').dataset.k=''} // count one click per photo, unless already signed up
-  try{S.sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){}$('#mOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
-  try{S.bm=await createImageBitmap(file)}catch(e){S.bm=null}
+  PACK=null;renderPack();
+  if(!demo&&!saved)track('view').catch(()=>{});
+  if(PAY||!$('#fdForm').hidden){$('#fdBox').hidden=true;$('#fdMsg').textContent='';$('#fdMsg').dataset.k=''} // count one click per photo, unless already signed up
+  let sha='';try{sha=[...new Uint8Array(await crypto.subtle.digest('SHA-256',buf))].map(b=>b.toString(16).padStart(2,'0')).join('')}catch(e){}
+  if(stale())return;S.sha=sha;
+  $('#mOut').innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
+  let bm=null;try{bm=await createImageBitmap(file)}catch(e){}
+  if(stale())return;S.bm=bm;
   S.W=S.bm?S.bm.width:800;S.H=S.bm?S.bm.height:500;
   const k=Math.min(1,1200/Math.max(S.W,S.H));S.w=Math.round(S.W*k);S.h=Math.round(S.H*k);
   $('#cap').textContent=demo?t('demoCap'):file.name;
   if(S.bm){
     S.cl=clones(S.bm,S.W,S.H);S.bg=bgWhite(S.bm);
-    S.el=await ela(S.bm,S.w,S.h);
+    const el=await ela(S.bm,S.w,S.h);if(stale())return;S.el=el;
     const put=(id,c)=>{const el=$(id);el.width=c.width;el.height=c.height;el.getContext('2d').drawImage(c,0,0)};
     put('#elaC',S.el.c);put('#noiseC',noise(S.bm,S.w,S.h));
   }
+  if(saved){if(saved.ship)$('#ship').value=saved.ship;S.model=saved.model??null}
   draw();metaTable();score();
+  if(saved){renderModel();if(saved.vis)renderVision(saved.vis,saved.visLang)}
+  if(!demo&&!saved)await openPaid();
 }
 
 function demoFile(){
@@ -617,7 +727,7 @@ vw.addEventListener('dragleave',()=>dz.classList.remove('over'));
 vw.addEventListener('drop',e=>{e.preventDefault();dz.classList.remove('over');const f=e.dataTransfer.files[0];if(f&&/^image\/|\.hei[cf]$/i.test(f.type||f.name))analyse(f,false)});
 $('#ship').addEventListener('change',score);
 // ---------- Downloadable report (HTML file, or print to PDF) ----------
-function reportHTML(){
+function reportHTML(pk){
   const now=new Date(),when=now.toLocaleString(lang==='zh'?'zh-HK':'en-GB',{dateStyle:'long',timeStyle:'short'});
   const v=$('#view'),k=Math.min(1,900/v.width),c=mk(Math.round(v.width*k),Math.round(v.height*k));c.getContext('2d').drawImage(v,0,0,c.width,c.height);
   const img=S.bm?c.toDataURL('image/jpeg',.85):'';
@@ -633,43 +743,47 @@ function reportHTML(){
   const ela=shot('#elaC'),noi=shot('#noiseC');
   const maps=ela?`<h2>${esc(t('mapsH'))}</h2><div class="maps"><figure><img src="${ela}" alt="ELA"><figcaption>${cap('elaCap')}</figcaption></figure><figure><img src="${noi}" alt="Noise"><figcaption>${cap('noiseCap')}</figcaption></figure></div>`:'';
   const lv=S.sc>=60?col.bad:S.sc>=30?col.warn:col.ok;
-  const vis=S.vis?`<h2>${esc(t('aiH'))}</h2><p><b>${esc(t('aiScore'))}: ${S.claude}/100</b></p><p>${esc(S.vis.verdict||'')}</p>${Array.isArray(S.vis.signs)&&S.vis.signs.length?'<ul>'+S.vis.signs.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><b>${esc(t('aiDamage'))}:</b> ${esc(S.vis.damage||'—')}</p><p><b>${esc(t('aiAsk'))}:</b> ${esc(S.vis.ask||'—')}</p>`:'';
+  const vis=S.vis&&(!pk||S.visLang==='en')?`<h2>${esc(t('aiH'))}</h2><p><b>${esc(t('aiScore'))}: ${S.claude}/100</b></p><p>${esc(S.vis.verdict||'')}</p>${Array.isArray(S.vis.signs)&&S.vis.signs.length?'<ul>'+S.vis.signs.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><b>${esc(t('aiDamage'))}:</b> ${esc(S.vis.damage||'—')}</p>${pk?'':`<p><b>${esc(t('aiAsk'))}:</b> ${esc(S.vis.ask||'—')}</p>`}`:'';
   const mod=S.model!=null?`<h2>${esc(t('mH'))}</h2><p><b>${esc(t('mScore'))}: ${S.model}%</b> — ${esc(t(S.model>=80?'mHi':S.model>=50?'mMid':'mLo'))}</p><p class="m">${esc(t('mCaveat'))}</p>`:'';
-  return `<!DOCTYPE html><html lang="${lang==='zh'?'zh-Hant':'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Proofz – ${esc(t('rpH'))} – ${esc(S.file.name)}</title><style>
+  return `<!DOCTYPE html><html lang="${lang==='zh'?'zh-Hant':'en-GB'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${pk?`Proofz evidence pack ${esc(pk.ref)}`:`Proofz – ${esc(t('rpH'))} – ${esc(S.file.name)}`}</title><style>
 @page{size:A4;margin:14mm}*{box-sizing:border-box}body{margin:0 auto;max-width:860px;padding:28px 20px;font:14px/1.55 -apple-system,"Segoe UI",Inter,"Noto Sans TC","Microsoft JhengHei",sans-serif;color:#121212;background:#fff}
 .logo{display:inline-flex;align-items:baseline;font:700 26px/1 "Space Grotesk",Inter,Arial,sans-serif;letter-spacing:-.04em;color:#121212}.logo .lens{position:relative;display:inline-block;width:.54em;height:.54em;border:.105em solid currentColor;border-radius:50%;box-sizing:border-box;margin:0 .05em -.01em .04em}.logo .lens::after{content:"";position:absolute;width:.11em;height:.3em;background:#e3120b;border-radius:.03em;right:-.17em;bottom:-.27em;transform:rotate(-45deg)}h1{font:600 28px/1.15 Georgia,"Noto Serif TC",serif;margin:10px 0 4px}h2{font:600 18px/1.2 Georgia,"Noto Serif TC",serif;margin:26px 0 8px;break-after:avoid}
 .m{color:#55606a;font-size:13px}.top{display:grid;grid-template-columns:1.3fr 1fr;gap:22px;align-items:start;margin-top:18px}.top img{width:100%;border:1px solid #cfd8dd}
 .score{font:600 64px/1 Georgia,serif}.bar{height:8px;background:#e3ecf0;margin:8px 0 10px}.bar i{display:block;height:100%}
 table{width:100%;border-collapse:collapse;font-size:13px}td{border-bottom:1px solid #cfd8dd;padding:7px 6px;vertical-align:top}tr{break-inside:avoid}
-ol,ul{padding-left:20px}li{margin:3px 0}.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px}.maps img{width:100%;background:#000;display:block}figure{margin:0;break-inside:avoid}figcaption{font-size:12px;color:#55606a;margin-top:6px}.sha code{font-size:11px;word-break:break-all}footer{margin-top:30px;border-top:2px solid #121212;padding-top:10px;text-align:center;color:#55606a;font-size:12px}
-@media(max-width:600px){.top,.maps{grid-template-columns:1fr}}@media print{body{padding:0}a{color:inherit}}
-</style></head><body>
-<span class="logo" aria-label="Proofz"><span aria-hidden="true">Pr</span><span class="lens" aria-hidden="true"></span><span aria-hidden="true">ofz</span></span><h1>${esc(t('rpH'))}</h1>
-<p class="m">${esc(t('rpGen'))}: ${esc(when)} · ${esc(t('rpFile'))}${esc(S.file.name)} · ${S.W} × ${S.H}</p>${S.sha?`<p class="m sha">${esc(t('m_sha'))}: <code>${esc(S.sha)}</code></p>`:''}
+ol,ul{padding-left:20px}li{margin:3px 0}.maps{display:grid;grid-template-columns:1fr 1fr;gap:16px}.maps img{width:100%;background:#000;display:block}figure{margin:0;break-inside:avoid}figcaption{font-size:12px;color:#55606a;margin-top:6px}.sha code{font-size:11px;word-break:break-all}footer{margin-top:${pk?16:30}px;border-top:2px solid #121212;padding-top:10px;text-align:center;color:#55606a;font-size:12px}
+.kv{margin-top:14px}.kv td:first-child{width:32%;color:#55606a}.st{white-space:pre-wrap;border-left:3px solid #121212;padding-left:14px}.brk{break-before:page}.smp{background:#a35f00;color:#fff;padding:6px 12px;font-weight:600}
+@media(max-width:600px){.top,.maps{grid-template-columns:1fr}}@media print{body{padding:0}a{color:inherit}*{print-color-adjust:exact;-webkit-print-color-adjust:exact}.top{grid-template-columns:1.3fr 1fr}.maps{grid-template-columns:1fr 1fr}}
+</style></head><body>${pk&&pk.tag?`<p class="smp">${esc(pk.tag)}</p>`:''}
+<span class="logo" aria-label="Proofz"><span aria-hidden="true">Pr</span><span class="lens" aria-hidden="true"></span><span aria-hidden="true">ofz</span></span><h1>${esc(t(pk?'pdT':'rpH'))}</h1>${pk?packFront(pk,when)+`<h2 class="brk">${esc(t('pdApp'))}</h2>`:''}
+<p class="m">${esc(t('rpGen'))}: ${esc(when)} · ${esc(t('rpFile'))}${esc(S.file.name)} · ${S.W} × ${S.H}</p>${S.sha&&!pk?`<p class="m sha">${esc(t('m_sha'))}: <code>${esc(S.sha)}</code></p>`:''}
 <div class="top"><div>${img?`<img src="${img}" alt="${esc(t('rpPhoto'))}">`:''}</div>
-<div><div class="score">${S.sc}<span class="m" style="font:14px sans-serif"> / 100</span></div><div class="bar"><i style="width:${S.sc}%;background:${lv}"></i></div><p><b>${esc(S.lv)}</b></p><p>${esc(S.sum||'')}</p>${$('#ship').value?`<p class="m">${esc(t('shipLbl'))}: ${esc($('#ship').value)}</p>`:''}</div></div>
+<div><div class="score">${S.sc}<span class="m" style="font:14px sans-serif"> / 100</span></div><div class="bar"><i style="width:${S.sc}%;background:${lv}"></i></div><p><b>${esc(S.lv)}</b></p><p>${esc(S.sum||'')}</p>${$('#ship').value?`<p class="m">${esc(t(pk?'pdShip':'shipLbl'))}: ${esc(pk?longDate($('#ship').value):$('#ship').value)}</p>`:''}</div></div>
 <h2>${esc(t('rpChecks'))}</h2><table>${checks}</table>
 ${maps}${mod}${vis}
-<h2>${esc(t('actH'))}</h2><ol>${acts}</ol>
+${pk?'':`<h2>${esc(t('actH'))}</h2><ol>${acts}</ol>`}
 <h2>${esc(t('metaH'))}</h2><table>${meta}</table>
-<p class="m" style="margin-top:22px">${esc(t('note'))}</p>
+${pk?'':`<p class="m" style="margin-top:22px">${esc(t('note'))}</p>`}
 <footer>© ${now.getFullYear()} Billion Studio · billionstudio.co.uk · Proofz ${VERSION} · info@billionstudio.app</footer>
 </body></html>`;
 }
-$('#dlHtml').addEventListener('click',()=>{
-  if(!S)return;
-  const d=new Date(),p=n=>String(n).padStart(2,'0'),name=`proofz-report-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.html`;
-  const url=URL.createObjectURL(new Blob([reportHTML()],{type:'text/html'})),a=document.createElement('a');
+function saveFile(html,name){
+  const url=URL.createObjectURL(new Blob([html],{type:'text/html'})),a=document.createElement('a');
   a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
-});
-$('#dlPdf').addEventListener('click',()=>{
-  if(!S)return;
+}
+function printDoc(make){
   const w=window.open('','_blank');
   if(!w){toast(t('rpPopup'));return}
-  w.document.open();w.document.write(reportHTML());w.document.close();
+  w.document.open();w.document.write(make());w.document.close();
   toast(t('rpPdfTip'));
   setTimeout(()=>{try{w.focus();w.print()}catch(e){}},600);
+}
+$('#dlHtml').addEventListener('click',()=>{
+  if(!S)return;
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  saveFile(reportHTML(),`proofz-report-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.html`);
 });
+$('#dlPdf').addEventListener('click',()=>{if(S)printDoc(()=>reportHTML())});
 if(window.claude){$('#dlHtml').hidden=true;$('#dlPdf').hidden=true} // downloads and print are blocked inside a Claude artifact
 
 $('#copy').addEventListener('click',async()=>{
@@ -678,9 +792,9 @@ $('#copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(txt);toast(t('copied'))}catch(e){toast(t('copyFail'))}
 });
 
-// ---------- Fake-door test: paid dispute evidence pack (not built yet) ----------
+// ---------- Offer box: pays through Stripe when a key is set on the server, otherwise the email waitlist ----------
 const track=(event,extra={})=>{try{return fetch('/api/interest',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({event,demo:!!(S&&S.demo),lang,...extra}),keepalive:true})}catch(e){return Promise.reject(e)}};
-$('#fdBtn').addEventListener('click',()=>{const box=$('#fdBox'),first=box.hidden;box.hidden=false;if(first){track('click').catch(()=>{});$('#fdEmail').focus()}});
+$('#fdBtn').addEventListener('click',()=>{const box=$('#fdBox'),first=box.hidden;box.hidden=false;if(first){track('click').catch(()=>{});if(!PAY)$('#fdEmail').focus()}renderOffer()});
 const setMsg=k=>{const m=$('#fdMsg');m.dataset.k=k||'';m.textContent=k?t(k):''};
 $('#fdEmail').addEventListener('input',()=>setMsg(''));
 $('#fdForm').addEventListener('submit',async e=>{
@@ -711,20 +825,23 @@ async function tsToken(){
 }
 const toB64=blob=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(blob)});
 const shrink=(max,q)=>{const k=Math.min(1,max/Math.max(S.W,S.H)),c=mk(Math.round(S.W*k),Math.round(S.H*k));c.getContext('2d').drawImage(S.bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',q))};
-function renderVision(j){
-  S.vis=j;
+function renderVision(j,l=lang){
+  S.vis=j;S.visLang=l;
   const n=Math.max(0,Math.min(100,Math.round(+j.ai_score||0)));S.claude=n;S.src=String(j.source||'').toLowerCase();S.wm=String(j.watermark||'').trim().slice(0,40);score();
   aiOut.innerHTML=`<p><strong>${esc(t('aiScore'))}: ${n}/100</strong></p><p>${esc(j.verdict||'')}</p>${Array.isArray(j.signs)&&j.signs.length?'<ul>'+j.signs.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')+'</ul>':''}<p><strong>${esc(t('aiDamage'))}:</strong> ${esc(j.damage||'—')}</p><p><strong>${esc(t('aiAsk'))}:</strong> ${esc(j.ask||'—')}</p>${S.wm?`<p><strong>${esc(t('aiWm'))}:</strong> ${esc(S.wm)}</p>`:''}`;
+  if(PACK){fillPack();savePack()}
 }
 function setVision(v){vision=v;$('#aiSec').hidden=!v;$('#aiNote').textContent=v?t(v==='claude'?'aiNoteClaude':'aiNoteGemini'):'';score()}
 (async()=>{
   try{sampleFn=window.claude?await window.claude.use('sample'):null}catch(e){sampleFn=null}
   if(sampleFn){setVision('claude');return}
-  try{const r=await fetch('/api/health',{cache:'no-store'});const j=r.ok?await r.json():null;tsKey=j&&j.turnstile||null;setVision(j&&j.ok?'gemini':false)}catch(e){setVision(false)}
-})();
+  try{const r=await fetch('/api/health',{cache:'no-store'});const j=r.ok?await r.json():null;tsKey=j&&j.turnstile||null;PAY=j&&j.pack||null;setVision(j&&j.ok?'gemini':false)}catch(e){setVision(false)}
+  renderOffer();
+})().catch(()=>{}).then(()=>startUp());
 aiBtn.addEventListener('click',async()=>{
   if(!S||!S.bm||!vision)return;
   aiBtn.disabled=true;aiOut.innerHTML=`<p>${esc(t('checking'))}</p>`;
+  const askLang=lang,subject=S;
   try{
     const blob=await shrink(1024,.88);
     if(vision==='claude'){
@@ -739,7 +856,7 @@ aiBtn.addEventListener('click',async()=>{
       if(j.error==='busy')throw{code:'busy'};
       if(r.status===429)throw{code:'rate_limited'};
       if(!r.ok||!j.result)throw{code:'upstream'};
-      renderVision(j.result);
+      if(S===subject)renderVision(j.result,askLang);else aiOut.innerHTML=`<p class="note">${esc(t('aiNone'))}</p>`;
     }
   }catch(err){
     console.error(err);
@@ -774,7 +891,7 @@ async function modelBytes(onPct){
 }
 mBtn.addEventListener('click',async()=>{
   if(!S||!S.bm)return;
-  mBtn.disabled=true;
+  mBtn.disabled=true;const subject=S;
   const say=k=>{mOut.innerHTML=`<p>${esc(k)}</p>`};
   try{
     if(!clf){
@@ -792,17 +909,209 @@ mBtn.addEventListener('click',async()=>{
     const N=256,c=mk(N,N),x=c.getContext('2d',{willReadFrequently:true});x.imageSmoothingQuality='high';x.drawImage(S.bm,0,0,N,N);
     const d=x.getImageData(0,0,N,N).data,f=new Float32Array(3*N*N),mean=[.485,.456,.406],sd=[.229,.224,.225];
     for(let i=0;i<N*N;i++)for(let ch=0;ch<3;ch++)f[ch*N*N+i]=(d[i*4+ch]/255-mean[ch])/sd[ch];
+    if(S!==subject){renderModel();return}
     const o=await clf.run({[clf.inputNames[0]]:new ortLib.Tensor('float32',f,[1,3,N,N])});
     const l=Array.from(o[clf.outputNames[0]].data),mx=Math.max(...l),e=l.map(v=>Math.exp(v-mx)),z=e.reduce((a,b)=>a+b,0);
+    if(S!==subject){renderModel();return}
     S.model=Math.round(e[0]/z*100); // label 0 = artificial, 1 = real
-    renderModel();score();
+    renderModel();score();if(PACK){fillPack();savePack()}
   }catch(err){
     console.error(err);clf=null;mProg.hidden=true;mOut.innerHTML=`<p>${esc(t('mFail'))}</p>`;
   }finally{mBtn.disabled=false}
 });
 
+// ---------- Paid evidence pack ----------
+// The photo and case details are kept in this browser (IndexedDB) so they survive the trip to Stripe.
+// The server only ever sees the file fingerprint and the Stripe session ID.
+const KEEP_MS=30*86400000;
+const idb=(mode,fn)=>new Promise((ok,no)=>{
+  const o=indexedDB.open('proofz',1);
+  o.onupgradeneeded=()=>o.result.createObjectStore('packs',{keyPath:'sha'});
+  o.onerror=()=>no(o.error);
+  o.onsuccess=()=>{const db=o.result,tx=db.transaction('packs',mode),q=fn(tx.objectStore('packs'));
+    tx.oncomplete=()=>{db.close();ok(q&&q.result)};tx.onerror=tx.onabort=()=>{db.close();no(tx.error)}};
+});
+const dbAll=()=>idb('readonly',s=>s.getAll()).catch(()=>[]);
+const dbPut=r=>idb('readwrite',s=>s.put(r));
+const dbDel=sha=>idb('readwrite',s=>s.delete(sha)).catch(()=>{});
+const money=()=>new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP'}).format((PAY?PAY.pence:199)/100);
+
+function renderOffer(){
+  $('#fdPrice').textContent=money();
+  $('#fd').hidden=!!PACK;
+  $('#fdWait').hidden=!!PAY;$('#fdPay').hidden=!PAY;
+  if(!PAY)return;
+  $('#pkPay').textContent=t('pkPayBtn',money())+(PAY.test?' (TEST)':'');
+  const k=!S||S.demo||S.sc==null?'':S.sc<30?'pkLow':vision&&S.claude==null&&S.bm?'pkRunAi':'';
+  $('#pkWarn').hidden=!k;$('#pkWarn').textContent=k?t(k):'';
+}
+
+async function snapshot(session){
+  const f=S.file;
+  return {sha:S.sha,name:f.name,type:f.type,bytes:await f.arrayBuffer(),ship:$('#ship').value,vis:S.vis||null,visLang:S.visLang||'',model:S.model,session,ts:Date.now(),paid:false,form:null};
+}
+$('#pkAgree').addEventListener('change',()=>setMsg(''));
+$('#pkPay').addEventListener('click',async()=>{
+  if(!S||S.sc==null)return;
+  if(S.demo){setMsg('pkDemo');return}
+  if(!S.sha){setMsg('pkNoSha');return}
+  if(!$('#pkAgree').checked){setMsg('pkNeedAgree');$('#pkAgree').focus();return}
+  const btn=$('#pkPay');btn.disabled=true;setMsg('pkGoing');
+  try{
+    const rec=await snapshot('');
+    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({sha:rec.sha,lang,consent:true})});
+    const j=await r.json().catch(()=>({}));
+    if(r.status===429){setMsg('rate');btn.disabled=false;return}
+    if(!r.ok||!/^https:\/\/([a-z0-9-]+\.)*stripe\.com\//.test(j.url||''))throw 0;
+    rec.session=j.session;
+    try{await dbPut(rec)}catch(e){} // private mode: after paying, the visitor picks the same photo again
+    location.href=j.url;
+  }catch(e){setMsg('pkPayErr');btn.disabled=false}
+});
+addEventListener('pageshow',e=>{if(e.persisted){$('#pkPay').disabled=false;setMsg('')}});
+
+// Status bar at the top of the page
+let BAR=null;
+function renderBar(){
+  const el=$('#payBar');el.hidden=!BAR;if(!BAR)return;
+  $('#payBarTxt').textContent=t(BAR.k,...(BAR.a||[]));
+  $('#payBarBtn').hidden=!BAR.btn;if(BAR.btn)$('#payBarBtn').textContent=t(BAR.btn);
+}
+function barSet(b){BAR=b;renderBar()}
+$('#payBarBtn').addEventListener('click',()=>BAR&&BAR.go&&BAR.go());
+
+const verify=async(session,sha)=>{
+  try{
+    const r=await fetch('/api/pack',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({session,sha})});
+    const j=await r.json().catch(()=>({}));
+    return j.ok||j.error?j:{error:'network'};
+  }catch(e){return{error:'network'}}
+};
+const urlSession=()=>{const v=new URLSearchParams(location.search).get('pack')||'';return /^cs_(test|live)_[A-Za-z0-9]+$/.test(v)?v:''};
+
+async function unlock(session,rec,scroll){
+  const subject=S;barSet({k:'pkChecking'});
+  const j=await verify(session,subject.sha);
+  if(S!==subject)return;
+  if(j.ok){
+    PACK={session,ref:j.ref,paidAt:j.paid_at,test:j.test,wording:j.wording,form:rec&&rec.form||{},ts:rec&&rec.ts||Date.now()};
+    renderOffer();openForm();savePack();
+    barSet({k:'pkReady',a:[j.ref],btn:'pkGo',go:()=>$('#packSec').scrollIntoView({behavior:'smooth'})});
+    if(scroll)$('#packSec').scrollIntoView();
+    return;
+  }
+  const k={unpaid:'pkUnpaid',refunded:'pkRefunded',other_photo:'pkOther',not_found:'pkUnpaid'}[j.error];
+  if(k)barSet({k});else barSet({k:'pkNet',btn:'pkRetry',go:()=>unlock(session,rec,scroll)});
+}
+// Called when the visitor chooses a photo: opens its pack if it was already paid for.
+async function openPaid(){
+  const subject=S;if(!PAY||!S.sha)return;
+  const rec=(await dbAll()).find(r=>r.sha===subject.sha&&r.session);
+  if(S!==subject)return;
+  if(rec&&rec.paid)return unlock(rec.session,rec,false);
+  const u=urlSession();if(u)return unlock(u,rec,false);
+}
+const restore=rec=>analyse(new File([rec.bytes],rec.name,{type:rec.type}),false,rec);
+
+async function startUp(){
+  const q=new URLSearchParams(location.search).get('pack'),u=urlSession();
+  let recs=await dbAll();
+  for(const r of recs)if(Date.now()-r.ts>KEEP_MS||(!r.paid&&r.session!==u&&Date.now()-r.ts>2*86400000))await dbDel(r.sha);
+  recs=recs.filter(r=>Date.now()-r.ts<=KEEP_MS).sort((a,b)=>b.ts-a.ts);
+  if(PAY&&u){
+    const rec=recs.find(r=>r.session===u);
+    if(rec){await restore(rec);await unlock(u,rec,true);return}
+    if(!S)await analyse(await demoFile(),true);
+    barSet({k:'pkPick'});return;
+  }
+  if(q==='cancelled'){
+    history.replaceState(null,'','/');
+    if(recs[0]&&!recs[0].paid){await restore(recs[0]);$('#fdBox').hidden=false;renderOffer();setMsg('pkBack');return}
+  }
+  if(!S)await analyse(await demoFile(),true);
+  if(!PAY||!S.demo)return;
+  // Paid but closed the tab before coming back? Offer to open it again.
+  const last=recs.find(r=>r.paid)||null,pending=recs.find(r=>!r.paid&&r.session);
+  let rec=last;
+  if(pending&&(!last||pending.ts>last.ts)){const j=await verify(pending.session,pending.sha);if(j.ok)rec=pending}
+  if(rec&&S.demo)barSet({k:'pkReopenQ',btn:'pkReopen',go:async()=>{await restore(rec);await unlock(rec.session,rec,true)}});
+}
+
+// Case form and document
+const pkForm=$('#pkForm'),field=n=>pkForm.elements[n];
+const FIELDS=['order','platform','item','value','claimed','asked','reply','shop'],ATTACH=['pa_track','pa_packed','pa_listing','pa_msgs','pa_orig'];
+const longDate=v=>{const d=v?new Date(v.length===10?v+'T12:00':v):null;return d&&!isNaN(d)?d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}):''};
+// Pack documents are always in English, whatever language the page is in.
+function inEnglish(fn){const l=lang;if(l==='en')return fn();lang='en';try{score();metaTable();return fn()}finally{lang=l;score();metaTable()}}
+// Drops any line whose placeholder is empty, then fills in the rest.
+const fill=(lines,v)=>lines.filter(l=>!(l.match(/\{(\w+)\}/g)||[]).some(k=>!v[k.slice(1,-1)])).map(l=>l.replace(/\{(\w+)\}/g,(_,k)=>v[k])).join('\n').replace(/\n{3,}/g,'\n\n');
+const findings=()=>S.C.filter(c=>c.st==='bad'||c.st==='warn').sort((a,b)=>b.w-a.w).slice(0,5).map(c=>c.found.replace(/ — see the editing trace maps below$/,''));
+function statementText(){
+  const W=PACK.wording,f=PACK.form,v={};
+  for(const k of FIELDS)v[k]=String(f[k]||'').trim();
+  v.claimed=longDate(v.claimed);v.asked=longDate(v.asked);v.dispatched=longDate($('#ship').value);
+  v.reply=v.asked?W.reply[f.reply]||'':'';
+  return inEnglish(()=>{const list=findings();v.findings=list.map(x=>'- '+x).join('\n');
+    const level=S.sc>=60?'high':S.sc>=30&&list.length?'mid':'low';
+    return fill([...W.statement.intro,'',...W.statement[level],...W.statement.outro],v).trim()});
+}
+function fillPack(){
+  if(!PACK)return;
+  if(PACK.form.state==null)$('#pkState').value=statementText();
+  const f=PACK.form,v={order:f.order||'',shop:f.shop||''};
+  for(const k of['ask','returns','hold']){
+    // Messages keep their sentence when no order number is given.
+    const lines=PACK.wording.messages[k].map(l=>v.order?l:l.replace(' your order {order}',' your order').replace(' order {order}',' your order'));
+    if(!(f.msg&&f.msg[k]!=null))$('#pm_'+k).value=fill(lines,v).trim();
+  }
+  $('#pkHint').hidden=!vision||!S.bm||(S.vis&&S.visLang==='en');
+}
+function openForm(){
+  const f=PACK.form;
+  for(const k of FIELDS)field(k).value=f[k]||'';
+  for(const k of ATTACH)field(k).checked=!!f[k];
+  if(f.state!=null)$('#pkState').value=f.state;
+  for(const k of['ask','returns','hold'])if(f.msg&&f.msg[k]!=null)$('#pm_'+k).value=f.msg[k];
+  renderPack();fillPack();
+}
+function renderPack(){
+  $('#packSec').hidden=!PACK;if(!PACK)return;
+  $('#pkRef').textContent=t('pkRefL',PACK.ref,new Date(PACK.paidAt).toLocaleString(lang==='zh'?'zh-HK':'en-GB',{dateStyle:'long',timeStyle:'short'}))+(PACK.test?' · '+t('pkTest'):'');
+}
+let saveT=0;
+function savePack(){
+  if(!PACK)return;clearTimeout(saveT);const pk=PACK,subject=S;
+  saveT=setTimeout(async()=>{if(S!==subject||PACK!==pk)return;try{const r=await snapshot(pk.session);if(S!==subject)return;await dbPut({...r,ts:pk.ts,paid:true,form:pk.form})}catch(e){}},300);
+}
+pkForm.addEventListener('input',e=>{
+  if(!PACK)return;const el=e.target,f=PACK.form;
+  if(el.id==='pkState')f.state=el.value;
+  else if(el.id.startsWith('pm_'))(f.msg=f.msg||{})[el.id.slice(3)]=el.value;
+  else{f[el.name]=el.type==='checkbox'?el.checked:el.value;fillPack()}
+  savePack();
+});
+$('#ship').addEventListener('change',()=>{if(PACK){fillPack();savePack()}});
+$('#pkReset').addEventListener('click',()=>{if(PACK){PACK.form.state=null;PACK.form.msg=null;fillPack();savePack()}});
+const copyText=async v=>{try{await navigator.clipboard.writeText(v);toast(t('pkCopied'))}catch(e){toast(t('copyFail'))}};
+$('#pkCopy').addEventListener('click',()=>copyText($('#pkState').value));
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',()=>copyText($('#'+b.dataset.copy).value)));
+
+function packFront(pk){
+  const f=pk.form,row=(a,b)=>b?`<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`:'';
+  const att=ATTACH.filter(k=>f[k]).map(k=>`<li>${esc(t(k))}</li>`).join('');
+  const rec=new Date(pk.paidAt).toLocaleString('en-GB',{timeZone:'UTC',dateStyle:'long',timeStyle:'medium'})+' UTC';
+  return `<table class="kv">${row(t('pdRef'),pk.ref)}${row(t('pfShop').replace('Your name or shop name','Seller'),f.shop)}${row(t('pfPlatform').replace('Where you sold it','Sold through'),f.platform)}${row(t('pfOrder'),f.order)}${row(t('pfItem'),f.item)}${row(t('pfValue'),f.value)}${row(t('pdRec'),rec)}${row(t('m_sha'),S.sha)}</table>
+<h2>${esc(t('pdCase'))}</h2><p class="st">${esc(pk.state)}</p>
+${att?`<h2>${esc(t('pdAlso'))}</h2><ul>${att}</ul>`:''}
+<h2>${esc(t('pdHow'))}</h2><p>${esc(t('pdHow1'))}</p><p>${esc(t('pdHow2'))}</p><p>${esc(t('pdHow3'))}</p>`;
+}
+const packHTML=()=>inEnglish(()=>reportHTML({...PACK,state:$('#pkState').value,tag:PACK.test?'TEST MODE — not a real purchase':''}));
+$('#pkPdf').addEventListener('click',()=>{if(PACK)printDoc(packHTML)});
+$('#pkFile').addEventListener('click',()=>{if(PACK)saveFile(packHTML(),`proofz-evidence-pack-${PACK.ref}.html`)});
+
 applyLang();
-demoFile().then(f=>analyse(f,true));
+// startUp() runs once /api/health has answered. If that takes too long, show the demo meanwhile.
+setTimeout(()=>{if(!S&&!new URLSearchParams(location.search).get('pack'))demoFile().then(f=>{if(!S)analyse(f,true)})},700);
 }
 </script>
 </body>

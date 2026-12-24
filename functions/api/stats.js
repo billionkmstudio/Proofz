@@ -1,4 +1,4 @@
-// GET /api/stats?token=... — fake-door results for the site owner.
+// GET /api/stats?token=... — offer and sales counts for the site owner. Stripe is the record for money.
 // Set a long random secret STATS_TOKEN in Cloudflare (Variables and Secrets). Without it this page is off.
 // Shows counts only; waitlist emails stay in the KV dashboard (keys starting with "wl:").
 
@@ -19,7 +19,7 @@ export async function onRequestGet({ request, env }) {
 
   const days = [];
   for (let i = 0; i < 30; i++) days.push(new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
-  const kinds = ['view', 'click', 'signup'];
+  const kinds = ['view', 'click', 'signup', 'checkout', 'paid'];
   const tags = ['real', 'demo'];
   const keys = days.flatMap((d) => kinds.flatMap((k) => tags.map((t) => `fd:${k}:${t}:${d}`)));
   const vals = await Promise.all(keys.map((k) => env.PROOFZ_KV.get(k)));
@@ -47,6 +47,9 @@ export async function onRequestGet({ request, env }) {
     last_30_days: total,
     click_rate_real_photos: pct(total.click_real, total.view_real),
     signup_rate_of_clicks_real: pct(total.signup_real, total.click_real),
+    checkout_rate_of_clicks_real: pct(total.checkout_real, total.click_real),
+    paid_rate_of_checkouts: pct(total.paid_real, total.checkout_real),
+    paid_rate_real_photos: pct(total.paid_real, total.view_real),
     waitlist_emails_total: waitlist,
     daily,
   });

@@ -1,11 +1,15 @@
-# Proofz v0.4.5 部署說明
+# Proofz v0.5.0 部署說明
 
 ## 檔案結構
 
 ```
 index.html              網頁本身
 functions/api/check.js  AI 視覺檢查（Gemini），Cloudflare Pages Function
-functions/api/health.js 告訴網頁 AI 視覺檢查有沒有開啟
+functions/api/health.js 告訴網頁 AI 視覺檢查和付款有沒有開啟
+functions/api/checkout.js 建立 Stripe 付款頁
+functions/api/pack.js     向 Stripe 核對付款，再交出證據包字句
+functions/_lib/        付款共用程式和證據包字句（不會變成網址）
+sample-pack.html       證據包樣本（/sample-pack）
 ```
 
 `functions` 資料夾要放在 repo 的根目錄，和 `index.html` 同一層。Cloudflare Pages 會自動把它變成 `/api/check` 和 `/api/health`，不需要另外設定 Worker 或路由。
@@ -108,3 +112,37 @@ Cloudflare → Analytics & Logs → Web Analytics → Add a site → 選 Proofz 
    - `NOTIFY_TO`（Text）＝ 第 1 步驗證的郵箱
 6. 重新部署。用一個新 email 在網站登記測試。收唔到的話：Pages → Functions → Real-time logs，
    搜 `notify failed` 會看到 Cloudflare 回覆的錯誤原因。
+
+## 九、（v0.5.0）付費證據包（Stripe）
+
+未設定 `STRIPE_SECRET_KEY` 時，網站會照舊顯示等候名單，所以可以放心先合併程式碼。
+
+### 9a. 先用測試模式
+1. 開 Stripe 帳戶（stripe.com），切換到 Sandbox／測試模式。
+2. Developers → API keys → Create restricted key。權限：
+   **Checkout Sessions: Write**、**PaymentIntents: Read**、**Charges: Read**，其餘 None。複製 `rk_test_…`。
+3. Cloudflare → Pages → Proofz → Settings → Variables and Secrets，環境選 **Preview**：
+   加 Secret `STRIPE_SECRET_KEY` = `rk_test_…`。
+4. 在 Preview 重新部署分支，打開預覽網址，選一張相片，付款時用測試卡 `4242 4242 4242 4242`、任何未來日期和 CVC。
+5. **不要把 test key 放在 Production**：任何人都可以用測試卡免費解鎖。
+
+### 9b. 正式收費
+1. Stripe 完成身份和銀行帳戶驗證。
+2. 用正式模式建立同樣權限的 restricted key（`rk_live_…`），放在 **Production** 的 `STRIPE_SECRET_KEY`。
+3. （選填）變數 `PACK_PRICE_PENCE`，預設 `199`（£1.99）。
+4. Stripe → Settings → Customer emails → 開啟 **Successful payments**，客人才會收到收據。
+5. Stripe → Settings → Business → Public details：填商戶名稱、支援電郵和網址。
+6. 重新部署，打開 `/api/health`，應看到 `"pack":{"pence":199,"test":false}`。
+7. 自己用真卡買一次，再在 Stripe 退款，確認整個流程。退款後該證據包不能再向伺服器解鎖。
+
+### 9c. 公開收費前必做
+- **商戶資料**：英國網上銷售規定要在客人落單前提供商戶名稱、聯絡方法和**地址**。條款第 1 節暫時只有 Billion Studio 和電郵，請補上地址（獨資經營者亦應寫明本人姓名）。
+- **Gemini**：確認已啟用 Billing（見第四節）。
+- **等候名單**：私隱政策寫明功能推出後便不再保留。請電郵通知一次，然後在 KV 刪除 `wl:` 開頭的記錄。
+
+### 9d. 睇數
+`/api/stats` 多了 `checkout`（開始付款）和 `paid`（完成付款）。測試付款不計。金額以 Stripe 為準。
+
+### 9e. 客人說付了錢但打不開
+在 Stripe 找到該付款，Checkout Session 的 metadata 有 `ref` 和 `sha256`。請客人打開
+`https://proofz.billionstudio.app/?pack=`＋Session ID（`cs_live_…`），再選擇同一張原始相片。相片檔案必須完全相同。仍然不行就退款。
